@@ -8,7 +8,7 @@ workflows:
         - 'zizmorcore/zizmor-action@v0.8.1'
     '.github/workflows/claude.yml':
         - 'actions/checkout@v7.0.1'
-        - 'anthropics/claude-code-action@v1.0.283'
+        - 'anthropics/claude-code-action@v1.0.286'
     '.github/workflows/dependabot-merge.yml': []
     '.github/workflows/plugin-release.yml':
         - 'actions/checkout@v7.0.1'
@@ -18,7 +18,7 @@ workflows:
         - 'j178/prek-action@v3.1.1'
     '.github/workflows/skill-review.yml':
         - 'actions/checkout@v7.0.1'
-        - 'anthropics/claude-code-action@v1.0.283'
+        - 'anthropics/claude-code-action@v1.0.286'
     '.github/workflows/validate-frontmatter.yml':
         - 'actions/checkout@v7.0.1'
         - 'oven-sh/setup-bun@v2.2.0'
@@ -33,9 +33,9 @@ dependencies:
         commit: 'sha1-6d4fd22b20465ccc0f7354476588e8df7c9ca0e0'
         owner_id: 44036562
         repo_id: 192625525
-    'anthropics/claude-code-action@v1.0.283':
-        ref: 'v1.0.283'
-        commit: 'sha1-f431adaf77e0fecf918431e75a2b5b45b85af002'
+    'anthropics/claude-code-action@v1.0.286':
+        ref: 'v1.0.286'
+        commit: 'sha1-acfe7992852970efb4fee683d63d628e3e52df67'
         owner_id: 76263028
         repo_id: 986421638
         uses:
