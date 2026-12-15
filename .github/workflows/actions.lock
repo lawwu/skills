@@ -4,7 +4,8 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/actions.yml':
-        - 'lawwu/actions@v1.1.0'
+        - 'lawwu/actions@verify-actions-lock/v1.0.0'
+        - 'lawwu/actions@zizmor/v1.0.0'
     '.github/workflows/claude.yml':
         - 'actions/checkout@v7.0.1'
         - 'anthropics/claude-code-action@v1.0.293'
@@ -19,7 +20,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'anthropics/claude-code-action@v1.0.293'
     '.github/workflows/validate-frontmatter.yml':
-        - 'lawwu/actions@v1.1.0'
+        - 'lawwu/actions@validate-frontmatter/v1.0.0'
 dependencies:
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1':
         ref: 'v7.0.1'
@@ -53,9 +54,23 @@ dependencies:
         commit: 'sha1-ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2'
         owner_id: 10510431
         repo_id: 1052387486
-    'lawwu/actions@v1.1.0':
-        ref: 'v1.1.0'
-        commit: 'sha1-cb8f5ac82485c710a5a5efad0c0f09a7964a712e'
+    'lawwu/actions@validate-frontmatter/v1.0.0':
+        ref: 'validate-frontmatter/v1.0.0'
+        commit: 'sha1-ae1b2ae42e14c3a480fd3600468627e2981f9b28'
+        owner_id: 9869041
+        repo_id: 1497499642
+        uses:
+            - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+    'lawwu/actions@verify-actions-lock/v1.0.0':
+        ref: 'verify-actions-lock/v1.0.0'
+        commit: 'sha1-8d7b4e7a5dc318a0ce84c52d949dd7606fe9fa13'
+        owner_id: 9869041
+        repo_id: 1497499642
+        uses:
+            - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
+    'lawwu/actions@zizmor/v1.0.0':
+        ref: 'zizmor/v1.0.0'
+        commit: 'sha1-82d5dd4229f5a920e8a6c21c27af3bdbe8afb250'
         owner_id: 9869041
         repo_id: 1497499642
         uses:
