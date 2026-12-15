@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(lawwu-skills:data-lessons)",
+      "Skill(lawwu-skills:ml-adr)"
+    ]
+  }
+}

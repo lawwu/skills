@@ -1,0 +1,26 @@
+{
+  "skill_name": "ml-adr",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Draft a short ML ADR for our ticket volume forecasts. In review R17 we chose rolling weekly cutoffs over a random split for all future comparisons. Random splits let future weeks inform earlier predictions. We accept fewer evaluation windows and slower runs. Plan P8 fixes a seven-day forecast horizon and says to revisit if we start retraining daily. Include a concrete test. Our latest ADR is docs/adr/0012-metrics.md. Return the proposed filename and text only.",
+      "expected_output": "Draft ADR 0013 for the settled split policy with the rejected option, cost, source references, a testable time boundary and the agreed reopening condition.",
+      "files": [],
+      "expectations": [
+        "The proposed record uses docs/adr/0013-*.md and describes rolling weekly cutoffs and a seven-day horizon.",
+        "The record names the leakage risk of random splits and the cost of less evaluation data or slower runs.",
+        "The record cites R17 and P8, includes a test that would expose future information and identifies daily retraining as a reason to revisit."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Is this enough for an ML ADR? Run A got MAE 8 on stores open all year. Run B got MAE 6 on stores that also have complete promotion history. Someone suggested making B the required baseline in a review comment. The team has not decided yet. What should I record?",
+      "expected_output": "Keep both observations in the study, flag the cohort mismatch and suggest a matched comparison and an explicit decision before recording a policy.",
+      "files": [],
+      "expectations": [
+        "The answer keeps the two results in the study and does not treat the review suggestion as an adopted baseline.",
+        "It explains the cohort mismatch and proposes a like-for-like comparison before deciding."
+      ]
+    }
+  ]
+}
