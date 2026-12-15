@@ -68,9 +68,12 @@ the `actions` workflow checks the lockfile and lints the workflows on every pull
 - Lint the workflows with `uvx zizmor .github/`.
 - Keep comments, including `# zizmor: ignore[...]`, off `uses:` lines: relocking rewrites
   those lines and drops trailing comments.
-- Dependabot proposes action updates weekly, after a 7-day cooldown, and updates the lockfile
-  in the same pull request. Minor and patch updates merge on their own once the required
-  checks ("Actions lock", "zizmor", "prek") pass; major version bumps wait for review.
+- Dependabot proposes action updates weekly after a 7-day cooldown and updates the lockfile
+  in the same pull request. [lawwu/actions](https://github.com/lawwu/actions) checks the
+  lockfile and runs zizmor. The merge workflow accepts all-patch groups and linked security
+  fixes after other checks pass. Minor and major updates otherwise wait for review.
+- Pin the reusable workflow to a full commit SHA. The lockfile covers the composite actions
+  but does not pin calls to reusable workflows.
 
 ## Adding a New Skill
 
