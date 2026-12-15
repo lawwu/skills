@@ -4,7 +4,7 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/actions.yml':
-        - 'lawwu/actions@v1.0.0'
+        - 'lawwu/actions@v1.1.0'
     '.github/workflows/claude.yml':
         - 'actions/checkout@v7.0.1'
         - 'anthropics/claude-code-action@v1.0.293'
@@ -19,8 +19,7 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'anthropics/claude-code-action@v1.0.293'
     '.github/workflows/validate-frontmatter.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'oven-sh/setup-bun@v2.2.0'
+        - 'lawwu/actions@v1.1.0'
 dependencies:
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1':
         ref: 'v7.0.1'
@@ -54,20 +53,15 @@ dependencies:
         commit: 'sha1-ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2'
         owner_id: 10510431
         repo_id: 1052387486
-    'lawwu/actions@v1.0.0':
-        ref: 'v1.0.0'
-        commit: 'sha1-85d94b04e8ab4ebeb4810c19467bf94cbfccfbdc'
+    'lawwu/actions@v1.1.0':
+        ref: 'v1.1.0'
+        commit: 'sha1-cb8f5ac82485c710a5a5efad0c0f09a7964a712e'
         owner_id: 9869041
         repo_id: 1497499642
         uses:
             - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
             - 'zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1'
     'oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6':
-        ref: 'v2.2.0'
-        commit: 'sha1-0c5077e51419868618aeaa5fe8019c62421857d6'
-        owner_id: 108928776
-        repo_id: 512644635
-    'oven-sh/setup-bun@v2.2.0':
         ref: 'v2.2.0'
         commit: 'sha1-0c5077e51419868618aeaa5fe8019c62421857d6'
         owner_id: 108928776
