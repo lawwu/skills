@@ -1,0 +1,4 @@
+interface:
+  display_name: "ML Decision Records"
+  short_description: "Capture ML trade-offs, evidence and reasons to revisit"
+  default_prompt: "Use $ml-adr to decide whether this ML choice warrants an ADR and draft it with evidence and a reason to revisit."
