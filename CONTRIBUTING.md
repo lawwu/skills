@@ -187,6 +187,5 @@ lawwu-skills/
 │           └── <skill-name>/
 │               └── SKILL.md
 ├── AGENTS.md                 # Agent-facing documentation
-├── CLAUDE.md                 # Symlink to AGENTS.md
 └── README.md
 ```
