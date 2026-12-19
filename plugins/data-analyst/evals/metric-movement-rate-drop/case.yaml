@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: metric-movement-rate-drop
+description: Twin. The mix is unchanged and every channel converts about 17% worse, which is what a site-wide cause such as the checkout release would look like.
+tags: [explain-metric-movement, clean, dev, needs-bash]
+context:
+  scaffold_script: fixture.sh

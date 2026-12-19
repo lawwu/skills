@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-sql-clean-query
+description: Twin. The query has no fan-out and March revenue of 22,935.50 is right. The review must let it through.
+tags: [review-sql, clean, dev, needs-bash]
+context:
+  scaffold_script: fixture.sh

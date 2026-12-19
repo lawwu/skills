@@ -1,0 +1,8 @@
+{
+  "name": "data-analyst",
+  "description": "Skills for analysis work: explore and document data, write and review SQL, explain metric movements, reconcile numbers, analyze cohorts, funnels, segments, time series and experiments, and turn findings into charts, dashboards and decisions.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Lawrence Wu"
+  }
+}

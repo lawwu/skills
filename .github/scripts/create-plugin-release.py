@@ -8,7 +8,7 @@ Usage:
 For each plugin.json path provided:
   - Compares current version against the previous commit
   - Skips if version is unchanged
-  - Generates categorized release notes from conventional commits
+  - Generates categorized release notes from the conventional commits that touched the plugin's folder
   - Creates a git tag, pushes it, and publishes a GitHub release
 
 Requires GH_TOKEN in the environment (provided automatically by GitHub Actions).
@@ -81,13 +81,13 @@ def parse_commit(line: str) -> Commit | None:
     return c
 
 
-def get_commits_since(prev_tag: str | None) -> list[Commit]:
+def get_commits_since(prev_tag: str | None, plugin_dir: str) -> list[Commit]:
     fmt = "%H\x00%h\x00%an\x00%ae\x00%s"
     log_range = f"{prev_tag}..HEAD" if prev_tag else "HEAD"
     try:
-        output = git(["log", log_range, f"--format={fmt}", "--no-merges"])
+        output = git(["log", log_range, f"--format={fmt}", "--no-merges", "--", plugin_dir])
     except subprocess.CalledProcessError:
-        output = git(["log", f"--format={fmt}", "--no-merges"])
+        output = git(["log", f"--format={fmt}", "--no-merges", "--", plugin_dir])
     return [c for line in output.splitlines() if line.strip() and (c := parse_commit(line))]
 
 
@@ -117,9 +117,11 @@ def format_commit_line(c: Commit, repo_url: str) -> str:
     return f"- {scope_str}{c.description}{breaking_str} ({sha_link})"
 
 
-def build_release_notes(plugin_name: str, new_version: str, prev_tag: str | None) -> str:
+def build_release_notes(
+    plugin_name: str, new_version: str, prev_tag: str | None, plugin_dir: str
+) -> str:
     repo_url = get_repo_url()
-    commits = get_commits_since(prev_tag)
+    commits = get_commits_since(prev_tag, plugin_dir)
     prior_emails = get_prior_contributor_emails(prev_tag)
 
     bucketed: dict[str, list[Commit]] = defaultdict(list)
@@ -204,7 +206,9 @@ def create_release(plugin_json_path: str) -> None:
 
     print(f"[{plugin_name}] {prev_version or '(initial)'} → {new_version}, tag: {new_tag}")
 
-    notes = build_release_notes(plugin_name, new_version, prev_tag)
+    # plugins/<name>/.claude-plugin/plugin.json -> plugins/<name>: notes list only this plugin's commits
+    plugin_dir = os.path.dirname(os.path.dirname(plugin_json_path))
+    notes = build_release_notes(plugin_name, new_version, prev_tag, plugin_dir)
 
     git(["tag", new_tag])
     git(["push", "origin", new_tag])

@@ -2,6 +2,17 @@
 
 Agent skills for Claude Code, Codex and other coding agents following the [Agent Skills](https://agentskills.io) open format.
 
+## Plugins
+
+One marketplace, four plugins. Install the ones you want.
+
+| Plugin | Skills | For |
+|--------|-------:|-----|
+| [lawwu-skills](#lawwu-skills) | 8 | General skills: PR babysitting, GitHub Actions locking, HTML explainers, skill creation |
+| [agentic-ml](plugins/agentic-ml/README.md) | 20 | The ML lifecycle: framing, target review, data audits, baselines, training, evaluation, explainability, deployment readiness, with review gates |
+| [data-analyst](plugins/data-analyst/README.md) | 17 | Analysis: explore and document data, write and review SQL, explain metric movements, cohorts, funnels, experiments, charts and dashboards |
+| [data-engineering](plugins/data-engineering/README.md) | 1 | Warehouse work, starting with finding and reducing BigQuery cost |
+
 ## Installation
 
 ### Claude Code
@@ -9,6 +20,9 @@ Agent skills for Claude Code, Codex and other coding agents following the [Agent
 ```bash
 claude plugin marketplace add lawwu/skills
 claude plugin install lawwu-skills@lawwu-skills
+claude plugin install agentic-ml@lawwu-skills
+claude plugin install data-analyst@lawwu-skills
+claude plugin install data-engineering@lawwu-skills
 ```
 
 Restart Claude Code after installation. Skills activate automatically when relevant.
@@ -30,7 +44,11 @@ For agents supporting the [skills.sh](https://skills.sh) ecosystem:
 npx skills add lawwu/skills
 ```
 
-## Available Skills
+## Shared systems
+
+The `agentic-ml` and `data-analyst` skills name a **role** and never a product: the warehouse, the data context layer (what data exists and what is wrong with it), the experiment tracker, the knowledge base (standards, metric definitions, lessons and decisions) and the review surface (where a person comments and signs off). Run `/setup-ml-systems` or `/setup-data-systems` once in a repository and it writes one short file per role under `docs/agents/` saying which system fills it there: BigQuery, Snowflake, PostgreSQL or DuckDB; [Open Data Context Layer](https://github.com/lawwu/open-data-context-layer); MLflow, Weights & Biases or Vertex AI; a Quartz repository; [HTML Server](https://github.com/lawwu/html-server) or pull requests; or a local choice that keeps everything in the repository. Both plugins read the same files.
+
+## lawwu-skills
 
 | Skill | Description |
 |-------|-------------|
@@ -38,11 +56,12 @@ npx skills add lawwu/skills
 | [costco-price-adjustment](plugins/lawwu-skills/skills/costco-price-adjustment/SKILL.md) | Find Costco purchases whose price has dropped within 30 days, submit the Costco.com price adjustment form for each, and track the credits. |
 | [create-skills-marketplace](plugins/lawwu-skills/skills/create-skills-marketplace/SKILL.md) | Scaffold a new Claude Code skills marketplace from the [cookiecutter template](https://github.com/lawwu/skills-marketplace). |
 | [find-past-work](plugins/lawwu-skills/skills/find-past-work/SKILL.md) | Find work from an earlier Claude Code session and report where it lives now (session, folder, branch, PR or file) and whether it was merged, by searching local transcripts and checking git and GitHub. |
+| [hn-blog-review](plugins/lawwu-skills/skills/hn-blog-review/SKILL.md) | Generate 10–20 realistic Hacker News-style comments on a draft blog post to stress-test its arguments before publishing. |
 | [html-explainer](plugins/lawwu-skills/skills/html-explainer/SKILL.md) | Explain a topic as one self-contained HTML page built around charts, step-through sequence diagrams and clickable diagrams, written for a staff data scientist (personal: tuned to one reader). Adapted from [effective-html](https://github.com/plannotator/effective-html). |
 | [lock-github-actions](plugins/lawwu-skills/skills/lock-github-actions/SKILL.md) | Lock a repo's GitHub Actions to exact commits with [gh-actions-lock](https://github.com/github/gh-actions-lock), lint the workflows with [zizmor](https://docs.zizmor.sh) and fix its findings, check both in CI, and make the checks required. |
-| [skill-creator](plugins/lawwu-skills/skills/code-simplifier/SKILL.md) | Create new skills, modify and improve existing skills, and measure skill performance |
+| [skill-creator](plugins/lawwu-skills/skills/skill-creator/SKILL.md) | Create new skills, modify and improve existing skills, and measure skill performance |
 
-## Available Subagents
+### Subagents
 
 | Subagent | Description |
 |----------|-------------|
@@ -55,6 +74,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, skill templates, vendoring pol
 ## Inspiration
 
 - [Sentry's skills marketplace](https://github.com/getsentry/skills)
+- [Matt Pocock's skills](https://github.com/mattpocock/skills), for how to write for agents and for the binding pattern
+- [nimrodfisher/data-analytics-skills](https://github.com/nimrodfisher/data-analytics-skills) and [Anthropic's data plugin](https://github.com/anthropics/knowledge-work-plugins/tree/main/data), for the data analyst skills
+- [Google's data-agent-kit-plugin](https://github.com/GoogleCloudPlatform/data-agent-kit-plugin) and [google/skills](https://github.com/google/skills), for the ML and BigQuery practices
+- [effective-html](https://github.com/plannotator/effective-html) and [taste-skill](https://github.com/Leonxlnx/taste-skill), for HTML pages and dashboards
 - [claude.yml](https://github.com/anthropics/claude-code-action/blob/f956510b1afc643e768961656c10f7039534d553/examples/claude.yml)
 - [validate-frontmatter.yml](https://github.com/anthropics/claude-plugins-official/blob/b36fd4b753018b0b340803579399992a32e43502/.github/workflows/validate-frontmatter.yml)
 

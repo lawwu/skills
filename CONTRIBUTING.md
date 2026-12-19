@@ -52,11 +52,23 @@ All changes go through the PR flow, but formal review is optional.
 
 ## Versioning
 
-`plugin.json` deliberately has no `version` field. Without one, Claude Code treats each
-commit on `main` as a new version, so `claude plugin update lawwu-skills@lawwu-skills`
-picks up every merge. A fixed version makes that command report "already at the latest
-version" until the number is bumped. The `plugin-release` workflow only cuts a tag and
-GitHub release when a `version` is present, so it is dormant.
+Each plugin's `plugin.json` has a `version` field, and each plugin is versioned on its own
+([semantic versioning](https://semver.org/)). Claude Code installs by that number: `claude plugin
+update <plugin>@lawwu-skills` reports "already at the latest version" until it changes, so a change
+reaches people who have the plugin only when its version is bumped.
+
+Bump the version of every plugin your pull request changes, in that pull request:
+
+| Change | Bump |
+|---|---|
+| A skill removed or renamed, or a change that breaks how a skill is used | major |
+| A new skill, or a new capability in one | minor |
+| A fix, a wording change, documentation | patch |
+
+When the bump lands on `main`, the `plugin-release` workflow tags it `<plugin>@v<version>` and
+publishes a GitHub release whose notes list the commits that touched that plugin's folder.
+`agentic-ml` also keeps a hand-written `CHANGELOG.md`: move its `[Unreleased]` entries under the
+new version heading when you bump.
 
 ## GitHub Actions
 
@@ -77,6 +89,8 @@ the `actions` workflow checks the lockfile and lints the workflows on every pull
 
 ## Adding a New Skill
 
+Pick the plugin first (`lawwu-skills`, `agentic-ml`, `data-analyst` or `data-engineering`) and read its `AGENTS.md` if it has one. The steps below use `lawwu-skills`.
+
 1. Create `plugins/lawwu-skills/skills/<skill-name>/SKILL.md`
 
 2. Add required YAML frontmatter:
@@ -88,7 +102,7 @@ the `actions` workflow checks the lockfile and lints the workflows on every pull
    ---
    ```
 
-3. Update `README.md` to add the skill to the Available Skills table in alphabetical order
+3. Add the skill to the plugin's skills table: the root `README.md` for `lawwu-skills`, `plugins/<plugin>/README.md` for the others
 
 4. Add the skill to `.claude/settings.json`:
 
@@ -176,16 +190,18 @@ The `code-simplifier` agent is vendored from [Anthropic's official plugins](http
 ```
 lawwu-skills/
 ├── .claude-plugin/
-│   └── marketplace.json      # Marketplace manifest
+│   └── marketplace.json      # Marketplace manifest listing every plugin
 ├── plugins/
-│   └── lawwu-skills/
-│       ├── .claude-plugin/
-│       │   └── plugin.json   # Plugin manifest
-│       ├── agents/
-│       │   └── code-simplifier.md
-│       └── skills/
-│           └── <skill-name>/
-│               └── SKILL.md
+│   ├── lawwu-skills/
+│   │   ├── .claude-plugin/plugin.json
+│   │   ├── agents/code-simplifier.md
+│   │   └── skills/<skill-name>/SKILL.md
+│   ├── agentic-ml/           # AGENTS.md, README.md, CHANGELOG.md, references/, scripts/, evals/, demo/
+│   │   └── skills/<skill-name>/SKILL.md
+│   ├── data-analyst/         # AGENTS.md, README.md, references/
+│   │   └── skills/<skill-name>/SKILL.md
+│   └── data-engineering/     # AGENTS.md, README.md
+│       └── skills/<skill-name>/SKILL.md
 ├── AGENTS.md                 # Agent-facing documentation
 └── README.md
 ```

@@ -1,0 +1,8 @@
+{
+  "name": "agentic-ml",
+  "description": "Skills for the end-to-end ML lifecycle: target review, dataset audits, baselines, experiment planning, training supervision, failure diagnosis, evaluation, explainability, and Go/No-Go gating.",
+  "version": "0.5.0",
+  "author": {
+    "name": "Lawrence Wu"
+  }
+}
