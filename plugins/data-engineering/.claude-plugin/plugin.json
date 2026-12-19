@@ -1,6 +1,6 @@
 {
   "name": "data-engineering",
-  "description": "Skills for data engineering work that changes infrastructure and costs money, starting with finding where a BigQuery bill goes and reducing it.",
+  "description": "Skills for data engineering work that changes data and infrastructure: triaging pipeline failures, incremental models, backfills, schema changes, data tests and BigQuery cost.",
   "version": "0.1.0",
   "author": {
     "name": "Lawrence Wu"

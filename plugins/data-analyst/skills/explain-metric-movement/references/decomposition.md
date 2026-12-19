@@ -9,7 +9,7 @@ How the parts of a change are computed, and how to read them. `scripts/decompose
 | Conversion, churn rate, average order value, click-through | `sum(numerator) / sum(denominator)` | Mix and rate |
 | Revenue, orders, signups | `sum(value)`, with value = units × value per unit | Volume and value |
 | Revenue = sessions × conversion × order value | Product of factors | Log change per factor |
-| Completion of a multi-step flow | Chain of step rates | `analyze-funnel`, then mix and rate on the step that moved |
+| Completion of a multi-step flow | Chain of step rates | Count the unit at each step, find the step whose rate moved, then mix and rate on that step |
 
 A ratio is decomposed as a ratio of sums. An average of per-segment rates is a different number and does not decompose this way.
 

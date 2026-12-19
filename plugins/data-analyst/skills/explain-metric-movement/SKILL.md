@@ -23,7 +23,7 @@ Done when your two values match the ones the person quoted, or the mismatch is i
 
 ## 2. Test the move against normal variation
 
-Compute the same comparison (week over week, same weekday, year over year) for at least eight earlier periods and place this change in that distribution. For a daily or weekly series with a cycle, get the expected range from `uv run "${CLAUDE_PLUGIN_ROOT}/skills/analyze-time-series/scripts/seasonal_naive.py"`. For a rate on a small base, also compare the change to its sampling error, `sqrt(p * (1 - p) / n)` per period.
+Compute the same comparison (week over week, same weekday, year over year) for at least eight earlier periods and place this change in that distribution. For a daily or weekly series with a cycle, get the expected range from `uv run "${CLAUDE_PLUGIN_ROOT}/skills/explain-metric-movement/scripts/seasonal_naive.py"`. For a rate on a small base, also compare the change to its sampling error, `sqrt(p * (1 - p) / n)` per period.
 
 A change inside the usual range is reported as normal variation, with the range shown, and the investigation ends here.
 

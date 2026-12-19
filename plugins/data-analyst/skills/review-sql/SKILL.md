@@ -96,4 +96,4 @@ Follow [reporting.md](../../references/reporting.md) for severity levels and for
 4. **Corrected query**, complete and runnable, with a grain comment on each CTE and a comment at each change. When the warehouse is bound, run it and give the old and new headline numbers side by side.
 5. **Not checked**: traps left suspected, tables you could not read, and whether a trusted total was available.
 
-A correction that changes a number someone has already shared goes to them plainly: old value, new value, cause. A trap found in a table (a join that multiplies, an exclusion nobody wrote down) belongs in the data context layer: offer `document-table`. A query that feeds an analysis for a stakeholder goes on to `check-analysis`.
+A correction that changes a number someone has already shared goes to them plainly: old value, new value, cause. A trap found in a table (a join that multiplies, an exclusion nobody wrote down) belongs in the data context layer: when one is bound, offer to record it there (writing to it needs approval). A query that feeds an analysis for a stakeholder goes on to `check-analysis`.

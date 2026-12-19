@@ -90,7 +90,7 @@ Read [references/validity.md](references/validity.md) for the procedure behind e
 - **Peeking**: was the test stopped or extended on its results? If the design had no sequential plan, the nominal interval is too narrow. State it and downgrade the reading.
 - **Multiple metrics and arms**: apply the correction the design named. With none named, report how many comparisons were looked at and apply Holm across those that could have triggered a ship.
 - **Segments**: pre-registered segments are tested with their correction. Every other segment is exploratory, labelled so, and feeds the next design. A lift in one segment and not another is a claim about their difference: test the interaction.
-- **Novelty**: plot the lift by day since first exposure, with intervals (`build-chart`). A lift that decays toward zero is not the long-run effect.
+- **Novelty**: plot the lift by day since first exposure, with intervals. A lift that decays toward zero is not the long-run effect.
 
 Done when each of the four has a finding or a line saying it does not apply and why.
 

@@ -10,8 +10,8 @@ One marketplace, four plugins. Install the ones you want.
 |--------|-------:|-----|
 | [lawwu-skills](#lawwu-skills) | 8 | General skills: PR babysitting, GitHub Actions locking, HTML explainers, skill creation |
 | [agentic-ml](plugins/agentic-ml/README.md) | 20 | The ML lifecycle: framing, target review, data audits, baselines, training, evaluation, explainability, deployment readiness, with review gates |
-| [data-analyst](plugins/data-analyst/README.md) | 17 | Analysis: explore and document data, write and review SQL, explain metric movements, cohorts, funnels, experiments, charts and dashboards |
-| [data-engineering](plugins/data-engineering/README.md) | 1 | Warehouse work, starting with finding and reducing BigQuery cost |
+| [data-analyst](plugins/data-analyst/README.md) | 10 | Analysis: explore data, write and review SQL, explain metric movements, reconcile numbers, experiments, checking and reporting |
+| [data-engineering](plugins/data-engineering/README.md) | 6 | Pipelines and warehouses: failure triage, incremental models, backfills, schema changes, data tests, BigQuery cost |
 
 ## Installation
 

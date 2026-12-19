@@ -8,7 +8,7 @@ This repository is one marketplace (`.claude-plugin/marketplace.json`) of four p
 |---|---|---|
 | `lawwu-skills` | `plugins/lawwu-skills/` | General skills |
 | `agentic-ml` | `plugins/agentic-ml/` | The ML lifecycle, from framing to deployment readiness |
-| `data-analyst` | `plugins/data-analyst/` | Analysis: SQL, metrics, experiments, charts and dashboards |
+| `data-analyst` | `plugins/data-analyst/` | Analysis: SQL, metrics, experiments, checking and reporting |
 | `data-engineering` | `plugins/data-engineering/` | Pipelines, warehouses and their cost |
 
 `agentic-ml`, `data-analyst` and `data-engineering` each have their own `AGENTS.md` with that plugin's design rules. Read it before changing a skill there; it adds to this file.

@@ -41,7 +41,7 @@ Each skill carries what a careful senior analyst knows and a capable generalist 
 
 ## Scripts
 
-Bundle a script when the arithmetic is fixed and a mistake is silent: a sample size, an interval for a lift, a mix and rate decomposition, a retention matrix.
+Bundle a script when the arithmetic is fixed and a mistake is silent: a sample size, an interval for a lift, a mix and rate decomposition.
 
 - Declare dependencies in a PEP 723 header (`# /// script`) with `requires-python = ">=3.10"`, so `uv run` works in a fresh environment. Run scripts with `uv run`, never `python` or `python3`.
 - In SKILL.md commands, reference a bundled script as `"${CLAUDE_SKILL_DIR}/scripts/<script>"`; another skill's script as `"${CLAUDE_PLUGIN_ROOT}/skills/<skill>/scripts/<script>"`. Keep markdown links relative.

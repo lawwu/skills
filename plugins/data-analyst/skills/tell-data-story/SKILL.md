@@ -72,7 +72,7 @@ Done when every input has a basis and a source, and the range is in a JSON file.
 
 Write the draft with a slot wherever a number goes, bound to the file that holds it: `{{metrics.conversion.after|.1%}}`. Gather the findings' numbers into one or more JSON files in the analysis folder (a skill's `--json` output is one already). A number that exists in no file does not go in the story: produce it, or cut the sentence.
 
-- **For a page**: copy [assets/story.html](assets/story.html) and fill its blocks in order. Figures are inline, drawn by `build-chart`.
+- **For a page**: copy [assets/story.html](assets/story.html) and fill its blocks in order. Figures are inline, each drawn by code that regenerates it from the data.
 - **For Markdown**: the same order as headings, as `findings.md` in the analysis folder ([reporting.md](../../references/reporting.md)).
 
 The order, in either form:

@@ -27,7 +27,7 @@
     },
     {
       "name": "data-analyst",
-      "description": "Skills for analysis work: explore and document data, write and review SQL, explain metric movements, reconcile numbers, analyze cohorts, funnels, segments, time series and experiments, and turn findings into charts, dashboards and decisions",
+      "description": "Skills for analysis work: explore data, write and review SQL, explain metric movements, reconcile numbers, design and analyze experiments, check an analysis and turn findings into a decision",
       "author": {
         "name": "Lawrence Wu"
       },
@@ -36,7 +36,7 @@
     },
     {
       "name": "data-engineering",
-      "description": "Skills for data engineering work, starting with finding and reducing BigQuery cost",
+      "description": "Skills for data engineering work that changes data and infrastructure: triaging pipeline failures, incremental models, backfills, schema changes, data tests and BigQuery cost",
       "author": {
         "name": "Lawrence Wu"
       },

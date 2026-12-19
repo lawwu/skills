@@ -90,4 +90,4 @@ Give the query with, per [reporting.md](../../references/reporting.md), what its
 
 Then hand it to `review-sql`. The author of a query is the person least likely to see its fan-out, and a number is reported as unreviewed until that pass is done.
 
-When a join you measured or an exclusion you discovered is missing from the data context layer, offer `document-table` to record it.
+When a join you measured or an exclusion you discovered is missing from the data context layer, offer to record it there (writing needs approval).

@@ -103,4 +103,4 @@ Keep it to one screen and follow [reporting.md](../../references/reporting.md). 
 6. **Questions for the owner**: each one specific and answerable, with the evidence beside it ("412 `order_id` values appear twice with different `updated_at`. Is this table a history, and which row is current?"). Always ask which rows are normally excluded, which date column the team reports on, and for one trusted number to check a query against.
 7. **Not checked**.
 
-Offer to hand the profile to `document-table`, which records it in the data context layer so the next person starts from step 2 with the answers. A query built on this table goes through `write-sql`.
+When a data context layer is bound, offer to record the profile there (grain, keys, warnings and measured joins; writing needs approval), so the next person starts from step 2 with the answers. A query built on this table goes through `write-sql`.

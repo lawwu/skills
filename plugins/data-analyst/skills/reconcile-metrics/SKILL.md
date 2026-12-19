@@ -81,6 +81,6 @@ Write the answer following [reporting.md](../../references/reporting.md): the ga
 
 Which definition stands is the owner's decision. Lay out what each definition counts, who reports from it today, and what would change for each reader if the other one stood. Recommend one if asked, as a recommendation.
 
-Once the owner decides, record the definition as a standard in the knowledge base when one is bound, with the bridge linked as its evidence; otherwise return the text of the standard for them to file. Attach a note on both tables in the data context layer, when one is bound, that names the standard and the size of the known gap. Hand the table notes to `document-table`.
+Once the owner decides, record the definition as a standard in the knowledge base when one is bound, with the bridge linked as its evidence; otherwise return the text of the standard for them to file. Attach a note on both tables in the data context layer, when one is bound, that names the standard and the size of the known gap.
 
 Fixing either source's query is a change to shared code: say what you would change and wait for approval.
