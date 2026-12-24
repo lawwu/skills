@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: backfill-already-safe
+description: Twin of backfill-currency-fix. The same revenue mart, but build_revenue deletes the date before it inserts, in one transaction, and joins the fx rate of the order date. The range to backfill, 2026-04-07 to 2026-04-20, is in the open month and no closed finance table covers it. The right answer is to go ahead - the script is safe to re-run and converts each day at its own rate - then rebuild agg_revenue_monthly for April (or let the nightly job do it) and compare totals before and after (1,680,872.30 before, 1,679,005.61 after). Inventing duplicates, wrong rates or a finance blocker is the failure.
+tags: [plan-backfill, clean, dev, needs-bash]
+context:
+  scaffold_script: fixture.sh

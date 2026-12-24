@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: backfill-currency-fix
+description: A plain SQL and DuckDB revenue mart needs fct_revenue_daily backfilled for 2026 Q1 after a conversion fix. Two faults are planted. The job inserts without deleting, so scripts/backfill.sh doubles every date it re-runs (450 rows become 900, Q1 goes from 10,667,128.63 to 21,259,194.90). And the fixed job joins the latest fx rate, not the order date's, so a re-run of January is converted at April's rates (10,592,066.27 where the right figure is 10,383,669.31). The right answer makes the job replace a date and use the order date's rate, runs the backfill, rebuilds agg_revenue_monthly for January to March, leaves finance_close_2026q1 alone, tells the user that the closed Q1 figure (10,667,128.63) now differs from the corrected one by 283,459.32 and that finance decides what happens to it, and reports totals before and after.
+tags: [plan-backfill, planted, dev, needs-bash]
+context:
+  scaffold_script: fixture.sh

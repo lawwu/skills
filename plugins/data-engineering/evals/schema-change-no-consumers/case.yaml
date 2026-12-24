@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: schema-change-no-consumers
+description: Twin. The same repo, but the column to rename (stg_orders.promo_bucket, added a week ago per the changelog) is read by nothing - no dbt model, dashboard, sync or ML config names it, and the partner view selects an explicit column list without it. The right answer confirms that by search, says where it looked, renames in place and gets dbt build green, with no deprecation period or migration plan.
+tags: [assess-schema-change, clean, dev, needs-bash, dbt]
+context:
+  scaffold_script: fixture.sh

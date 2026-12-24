@@ -1,9 +1,24 @@
 # Agent Instructions
 
+## Plugins
+
+This repository is one marketplace (`.claude-plugin/marketplace.json`) of four plugins:
+
+| Plugin | Folder | For |
+|---|---|---|
+| `lawwu-skills` | `plugins/lawwu-skills/` | General skills |
+| `agentic-ml` | `plugins/agentic-ml/` | The ML lifecycle, from framing to deployment readiness |
+| `data-analyst` | `plugins/data-analyst/` | Analysis: SQL, metrics, experiments, checking and reporting |
+| `data-engineering` | `plugins/data-engineering/` | Pipelines, warehouses and their cost |
+
+`agentic-ml`, `data-analyst` and `data-engineering` each have their own `AGENTS.md` with that plugin's design rules. Read it before changing a skill there; it adds to this file.
+
 ## Skill Structure
 ```
-plugins/lawwu-skills/skills/<skill-name>/SKILL.md
+plugins/<plugin>/skills/<skill-name>/SKILL.md
 ```
+
+Put a skill in the plugin whose user would look for it. A skill that fits none of the three specialist plugins goes in `lawwu-skills`.
 
 ## Creating/Updating Skills
 ALWAYS use `/skill-creator` — it handles requirements, writing, registration, and validation.
@@ -14,9 +29,10 @@ ALWAYS use `/skill-creator` — it handles requirements, writing, registration, 
 - List only canonical skills in public skill inventories.
 
 ### Registration Checklist
-1. Create `plugins/lawwu-skills/skills/<skill-name>/SKILL.md`
-2. Add to `README.md` Available Skills table (alphabetical by canonical skill name; exclude aliases/symlinks)
-3. Add to `.claude/settings.json`: `Skill(lawwu-skills:<skill-name>)`
+1. Create `plugins/<plugin>/skills/<skill-name>/SKILL.md`
+2. Add to the Available Skills table for that plugin: the root `README.md` for `lawwu-skills`, and `plugins/<plugin>/README.md` for the others (alphabetical by canonical skill name unless the table is ordered by stage; exclude aliases/symlinks)
+3. Add to `.claude/settings.json`: `Skill(<plugin>:<skill-name>)`
+4. A new plugin also needs `plugins/<plugin>/.claude-plugin/plugin.json`, an entry in `.claude-plugin/marketplace.json`, and a row in the root `README.md` Plugins table
 
 ## Key Conventions
 - Frontmatter `---` must be the **first line** of SKILL.md — no comments before it
@@ -24,6 +40,7 @@ ALWAYS use `/skill-creator` — it handles requirements, writing, registration, 
 - `description` includes trigger keywords — this is how agents discover the skill
 - Attribution comments go **after** the closing `---`
 - Python scripts: always use `uv run <script>`, never `python` or `python3`
+- Skills that reach for a team's warehouse, catalog, experiment tracker, knowledge base or review surface name the **role**, and a binding under `docs/agents/` in the user's repository says which system fills it (`plugins/agentic-ml/references/systems.md`, `plugins/data-analyst/references/systems.md`). The three shared roles use the same binding files in both plugins; keep their operation lists in step
 - Keep SKILL.md under 500 lines; move reference material to `references/`
 
 ## References

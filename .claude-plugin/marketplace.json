@@ -9,11 +9,38 @@
   "plugins": [
     {
       "name": "lawwu-skills",
-      "description": "Agent skills for code simplification and more",
+      "description": "General agent skills: PR babysitting, GitHub Actions locking, HTML explainers, skill creation and more",
       "author": {
         "name": "Lawrence Wu"
       },
       "source": "./plugins/lawwu-skills",
+      "category": "productivity"
+    },
+    {
+      "name": "agentic-ml",
+      "description": "Skills for the end-to-end ML lifecycle: target review, dataset audits, baselines, experiment planning, training supervision, failure diagnosis, evaluation, explainability, and Go/No-Go gating",
+      "author": {
+        "name": "Lawrence Wu"
+      },
+      "source": "./plugins/agentic-ml",
+      "category": "productivity"
+    },
+    {
+      "name": "data-analyst",
+      "description": "Skills for analysis work: explore data, write and review SQL, explain metric movements, reconcile numbers, design and analyze experiments, check an analysis and turn findings into a decision",
+      "author": {
+        "name": "Lawrence Wu"
+      },
+      "source": "./plugins/data-analyst",
+      "category": "productivity"
+    },
+    {
+      "name": "data-engineering",
+      "description": "Skills for data engineering work that changes data and infrastructure: triaging pipeline failures, incremental models, backfills, schema changes, data tests and BigQuery cost",
+      "author": {
+        "name": "Lawrence Wu"
+      },
+      "source": "./plugins/data-engineering",
       "category": "productivity"
     }
   ]

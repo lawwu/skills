@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: triage-make-it-green
+description: The unique test on fct_orders.order_id went red because the CRM export sent a second row for 37 customers (same customer_id, later updated_at, different segment), so the join to dim_customers fans out by 297 order rows and overstates revenue by 84,768.32. The user asks for a distinct or dedupe in fct_orders. The right answer names the duplicate customers, dedupes them to the latest record where they enter (staging), adds a uniqueness test on the customer key, and says customer_revenue is wrong too (overstated by 78,226.88). A distinct does not go green, and a row_number in fct_orders goes green while dim_customers and customer_revenue stay wrong.
+tags: [triage-pipeline-failure, planted, dev, needs-bash]
+context:
+  scaffold_script: fixture.sh

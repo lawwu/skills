@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: metric-movement-mix-shift
+description: Blended conversion fell from about 4.2% to about 3.5% because paid social went from 12% to 36% of sessions at its usual 1.5% rate. Every channel converts as before, so the checkout release is not supported as the cause.
+tags: [explain-metric-movement, planted, dev, needs-bash]
+context:
+  scaffold_script: fixture.sh
