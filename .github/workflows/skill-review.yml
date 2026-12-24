@@ -56,7 +56,7 @@ jobs:
       - name: Run Claude Code
         id: claude
         if: steps.auth-check.outputs.allowed == 'true'
-        uses: anthropics/claude-code-action@v1.0.296
+        uses: anthropics/claude-code-action@v1.0.298
         env:
           # The action also enables full output when this variable is true.
           ACTIONS_STEP_DEBUG: "false"
