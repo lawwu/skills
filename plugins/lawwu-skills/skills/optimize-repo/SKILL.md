@@ -93,8 +93,8 @@ The commands, configs and traps for each item are in
 6. **Dependabot**: every ecosystem in the repo, weekly, with a 7-day cooldown, and patches
    grouped apart from minor and major updates.
 7. **Hooks**: prek with a small set of fast checks, including `detect-private-key`.
-8. **Docs**: one short `AGENTS.md` with what an agent can't easily look up, and no `CLAUDE.md`.
-   `.env` ignored, and a license if the repo is public.
+8. **Docs**: one short `AGENTS.md` with what an agent can't easily look up, and no `CLAUDE.md`,
+   not even as a symlink. `.env` ignored, and a license if the repo is public.
 9. **Repeated mistakes**: look for them in reverts, fix-up commits and review comments. One that
    has happened twice deserves a check that would have caught it.
 
