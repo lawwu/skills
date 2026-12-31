@@ -4,5 +4,5 @@
   "commit": false,
   "privatePackages": { "version": true, "tag": true },
   "access": "restricted",
-  "baseBranch": "main"
+  "baseBranch": "origin/main"
 }
