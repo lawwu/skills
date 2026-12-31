@@ -5,7 +5,7 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: 'g=$(find "$CLAUDE_PROJECT_DIR" -maxdepth 4 -path "*/.plumb/gate.json" 2>/dev/null | head -n 1); [ -n "$g" ] || exit 0; d="$CLAUDE_PLUGIN_ROOT/skills/optimize-ml/plumb"; [ -d "$d" ] || d="$CLAUDE_PLUGIN_ROOT/plumb"; exec uvx -q --from "$d" plumb gate hook "${g%/.plumb/gate.json}"'
+          command: 'find "$CLAUDE_PROJECT_DIR" -maxdepth 4 -path "*/.plumb/gate.json" 2>/dev/null | grep -q . || exit 0; d="$CLAUDE_PLUGIN_ROOT/skills/optimize-ml/plumb"; [ -d "$d" ] || d="$CLAUDE_PLUGIN_ROOT/plumb"; exec uvx -q --from "$d" plumb gate hook "$CLAUDE_PROJECT_DIR"'
 ---
 
 # Optimize an ML project
@@ -69,7 +69,7 @@ misleads. Without data, say so and go on.
 ## 4. Go through the rules
 
 Give each rule in [references/rules.md](references/rules.md) that applies one verdict:
-**problem**, **fine**, or **can't tell**. A missing practice is a problem only if it matters for
+**problem**, **fine**, or **can't tell**. `plumb checks <ID>` names the rule a check tests. A missing practice is a problem only if it matters for
 this project at its stage.
 
 ## 5. Try to refute each problem

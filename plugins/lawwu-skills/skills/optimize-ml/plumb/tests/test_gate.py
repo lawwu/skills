@@ -113,3 +113,17 @@ def test_the_hook_command_prints_json(project, monkeypatch, capsys):
     monkeypatch.setattr("sys.stdin", io.StringIO('{"stop_hook_active": false}'))
     assert main(["gate", "hook", str(project)]) == 0
     assert json.loads(capsys.readouterr().out)["decision"] == "block"
+
+
+def test_every_gated_project_in_a_repo_counts(tmp_path):
+    for name in ("a", "models/b"):
+        root = tmp_path / name
+        root.mkdir(parents=True)
+        write_data(root, leak=True)
+        (root / "plumb.toml").write_text(TOML)
+        gate.on(root)
+    reason = gate.hook_all(tmp_path, {})["reason"]
+    assert "In a: " in reason and "In models/b: " in reason
+    write_data(tmp_path / "a", leak=False)
+    reason = gate.hook_all(tmp_path, {})["reason"]
+    assert "In a: " not in reason and "In models/b: " in reason

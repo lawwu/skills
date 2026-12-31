@@ -147,6 +147,22 @@ def off(root: Path, reason: str | None) -> str:
     return f"the leakage gate is off{'' if passed else f', with checks open: {reason}'}\n{text}"
 
 
+def hook_all(folder: Path, event: dict[str, Any]) -> dict[str, Any] | None:
+    """The hook's answer for every gated project in ``folder``, down to two levels below it."""
+    found = [f for deep in ("", "*/", "*/*/") for f in sorted(folder.glob(deep + ".plumb/gate.json"))]
+    answers = {f.parents[1]: a for f in found if (a := hook(f.parents[1], event))}
+
+    def text(key: str) -> str:
+        return "\n\n".join((f"In {root.relative_to(folder)}: " if len(found) > 1 else "") + a[key]
+                           for root, a in answers.items() if key in a)
+
+    if reason := text("reason"):
+        return {"decision": "block", "reason": reason}
+    if message := text("systemMessage"):
+        return {"systemMessage": message}
+    return None
+
+
 def hook(root: Path, event: dict[str, Any]) -> dict[str, Any] | None:
     """Claude Code's Stop hook: what to print as JSON, or None to let the agent stop."""
     state = _read(root)

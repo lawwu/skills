@@ -225,7 +225,7 @@ def cmd_gate(args) -> int:
     try:
         if args.action == "hook":
             event = json.loads(sys.stdin.read() or "{}")
-            if (answer := gate.hook(root, event)) is not None:
+            if (answer := gate.hook_all(root, event)) is not None:
                 print(json.dumps(answer))
         elif args.action == "check":
             passed, text = gate.check(root)

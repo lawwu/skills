@@ -80,7 +80,8 @@ Either way, don't open the test data until the end, and don't try random seeds a
 1. `plumb research finish` scores the first and best versions once on the test set.
 2. Retrain with the project's own script, so that the saved model matches the code. Run the
    project's tests.
-3. `plumb audit .`, then `plumb gate off`. It refuses while a check is open.
+3. `plumb audit .`, then `plumb gate off`. It refuses while a check is open, unless the
+   user decided to stop there: then add `--reason "what they said"`.
 4. Report: the starting score after fixes, the final test score with its range, what was kept,
    how many experiments were tried, and what is still open. If the range includes no change, say the
    model didn't get better. A smaller model with the same score is a good result.
