@@ -1,11 +1,10 @@
 [project]
 name = "plumb"
-version = "0.4.0"
+version = "0.5.0"
 description = "A Lighthouse-style auditor for ML projects, scored on Google's ML Test Score and Rules of ML."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-license-files = ["LICENSE"]
 dependencies = [
     "numpy>=1.26",
     "pandas>=2.1",
@@ -30,6 +29,7 @@ boosting = ["xgboost>=3.0", "lightgbm>=4.0"]
 [dependency-groups]
 dev = [
     "pytest>=8",
+    "pytest-xdist>=3.6",
     "xgboost>=3.0",
     "lightgbm>=4.0",
     "kfp>=2.18.3",
@@ -43,7 +43,7 @@ build-backend = "hatchling.build"
 
 [tool.uv]
 # Without this, uv reuses its last build of a local copy until pyproject.toml changes.
-cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }, { file = "src/**/*.json" }]
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }, { file = "src/**/*.json" }, { file = "src/**/*.md" }]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/plumb"]
@@ -55,16 +55,17 @@ testpaths = ["tests"]
 python-version = "3.11"  # the oldest supported
 python-platform = "linux"
 
-[tool.ty.src]
-# The examples are separate projects with their own requirements, some broken on purpose.
-exclude = ["examples"]
-
 [tool.ruff]
 line-length = 100
-extend-exclude = ["examples"]
+
+[tool.ruff.format]
+exclude = ["*"]  # laid out by hand; the repo's ruff-format hook would rewrite nearly every file
 
 [tool.ruff.lint]
 # BLE001: broad excepts are deliberate. As in Lighthouse, one failing gatherer,
 # measurement or audit becomes an error entry in the report instead of a crash.
 # ISC004: implicit concatenation is how long quoted rubric lines wrap.
 extend-ignore = ["BLE001", "ISC004"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/test_pipeline.py" = ["E402"]  # it imports kfp after skipping when kfp is missing

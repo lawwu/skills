@@ -1,5 +1,19 @@
 version: 2
 updates:
+  # The code behind the optimize-ml skill.
+  - package-ecosystem: uv
+    directory: /plugins/lawwu-skills/skills/optimize-ml/plumb
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      uv-patch:
+        patterns: ['*']
+        update-types: [patch]
+      uv:
+        patterns: ['*']
+        update-types: [major, minor]
   # Updates both the workflows and .github/workflows/actions.lock in one pull request.
   # The cooldown keeps a release out until it is a week old, so a hijacked one has time
   # to be caught and pulled first.

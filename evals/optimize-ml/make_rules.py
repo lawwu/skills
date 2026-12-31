@@ -1,6 +1,6 @@
-"""Write the ml-review skill's rules.md from ml-rules.json, so it never holds a second rule set.
+"""Write the optimize-ml skill's rules.md from ml-rules.json, so it never holds a second rule set.
 
-    python docs/ml-review/make_rules.py
+uv run evals/optimize-ml/make_rules.py
 """
 
 import json
@@ -12,17 +12,20 @@ GROUPS = {
     "person": "Only a person can settle it: look for an answer in the project, or ask the question",
 }
 
-ROOT = Path(__file__).parents[2]
-SOURCE = ROOT / "src/plumb/ml-rules.json"
-TARGET = ROOT / "skills/ml-review/references/rules.md"
+SKILL = Path(__file__).parents[2] / "plugins/lawwu-skills/skills/optimize-ml"
+SOURCE = SKILL / "plumb/src/plumb/ml-rules.json"
+TARGET = SKILL / "references/rules.md"
 
 
 def render() -> str:
     data = json.loads(SOURCE.read_text())
-    out = ["# The rules", "",
-           "Generated from [ml-rules](https://github.com/lawwu/ml-rules) "
-           f"{data['version']} (`{data['digest'][:19]}`) by plumb's `docs/ml-review/make_rules.py`. "
-           "Change them there. The sources and their licences are listed there too."]
+    out = [
+        "# The rules",
+        "",
+        "Generated from [ml-rules](https://github.com/lawwu/ml-rules) "
+        f"{data['version']} (`{data['digest'][:19]}`) by `evals/optimize-ml/make_rules.py` in lawwu/skills. "
+        "Change them there. The sources and their licences are listed there too.",
+    ]
     for kind, heading in GROUPS.items():
         out += ["", f"## {heading}", ""]
         for r in (r for r in data["rules"] if r["judged_by"] == kind):

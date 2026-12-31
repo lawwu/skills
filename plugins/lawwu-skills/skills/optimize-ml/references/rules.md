@@ -1,6 +1,6 @@
 # The rules
 
-Generated from [ml-rules](https://github.com/lawwu/ml-rules) 0.2.0 (`sha256:d9e7aa50caeb`) by plumb's `docs/ml-review/make_rules.py`. Change them there. The sources and their licences are listed there too.
+Generated from [ml-rules](https://github.com/lawwu/ml-rules) 0.3.0 (`sha256:2b47b4a59f9c`) by `evals/optimize-ml/make_rules.py` in lawwu/skills. Change them there. The sources and their licences are listed there too.
 
 ## A number can show it
 

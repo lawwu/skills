@@ -168,4 +168,3 @@ class GitGatherer(Gatherer):
             commits = 0
         tracked_data = [t for t in tracked if Path(t).suffix.lower() in DATA_EXT]
         return Git(True, tracked, tracked_data, commits)
-

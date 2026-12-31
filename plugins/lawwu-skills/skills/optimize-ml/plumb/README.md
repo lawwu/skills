@@ -13,15 +13,40 @@ published rubrics:
   (Zinkevich). plumb checks 14 of the 43 rules. `plumb rubric` lists those, the ones
   plumb doesn't check yet, and the ones only a person can judge.
 
+plumb is the measuring part of the [optimize-ml](../SKILL.md) skill, and lives in its folder. It also
+runs on its own, without an agent. From a copy of the skill, or straight from GitHub:
+
 ```bash
-uv run plumb audit path/to/project                       # writes path/to/project/.plumb/
-uv run plumb audit . --budget plumb-budget.toml          # exits 1 if the budget fails
-uv run plumb rubric                                      # print both rubrics
-uv run plumb checks                                      # list every check by its ID
-uv run plumb checks MLR201                               # what one means, and what to do
-uv run plumb init .                                      # starter plumb.toml
-uv run plumb research start                              # an experiment loop for an agent (below)
+uvx --from <skill-dir>/plumb plumb audit .
+uvx --from "git+https://github.com/lawwu/skills#subdirectory=plugins/lawwu-skills/skills/optimize-ml/plumb" plumb audit .
 ```
+
+The rest of this page writes that as `plumb`:
+
+```bash
+plumb audit path/to/project                       # writes path/to/project/.plumb/
+plumb audit . --budget plumb-budget.toml          # exits 1 if the budget fails
+plumb rubric                                      # print both rubrics
+plumb checks                                      # list every check by its ID
+plumb checks MLR201                               # what one means, and what to do
+plumb init .                                      # starter plumb.toml
+plumb gate on                                     # hold an agent back while there is leakage (below)
+plumb research start                              # an experiment loop for an agent (below)
+```
+
+[ci.md](../references/ci.md) shows how to run it on every pull request.
+
+## The project's own packages
+
+A saved model often needs the packages, or the versions, it was trained with. Run plumb beside them:
+
+```bash
+uv run --with <skill-dir>/plumb plumb audit .                                       # a uv project
+uvx --with-requirements requirements.txt --from <skill-dir>/plumb plumb audit .     # requirements.txt
+```
+
+plumb needs Python 3.11, pandas 2.1 and scikit-learn 1.4 or later. If the project's pins are older, uv
+says so.
 
 ## How it maps onto Lighthouse
 
@@ -46,7 +71,8 @@ Data & Model Health weights stay in plumb.
 To change a rule, edit it in `ml-rules`, raise the version there and export a new copy:
 
 ```bash
-../ml-rules/ml_rules.py export src/plumb/ml-rules.json
+<ml-rules>/ml_rules.py export src/plumb/ml-rules.json       # from this folder
+uv run --no-project python ../../../../../evals/optimize-ml/make_rules.py   # the copy in ../references/rules.md
 ```
 
 Every report prints the version it used, so you can tell a score that moved because the rules
@@ -96,8 +122,8 @@ it loads the whole file.
 | `xgboost.Booster` | pickled | the parameters the pickle stores |
 | `xgboost.Booster` | `save_model` `.json`, `.ubj` or `.bst` file | `[model] params`, else XGBoost's defaults (with a warning) |
 
-Install the optional libraries with `pip install 'plumb[xgboost]'`, `plumb[lightgbm]` or
-`plumb[boosting]`. `plumb.adapters` wraps the native boosters so they act like
+Add the optional libraries with `uvx --from "<skill-dir>/plumb[xgboost]"`, `[lightgbm]` or
+`[boosting]`. `plumb.adapters` wraps the native boosters so they act like
 scikit-learn estimators. Both libraries take categorical features only as the pandas
 `category` type, so for their models plumb converts text columns to categories first,
 with the categories fixed from the training data.
@@ -322,6 +348,24 @@ be fitted in several threads at once or memory is tight. The two refits behind
 `training-reproducible` still run in turn at the model's own thread settings, because
 limiting threads could hide nondeterminism.
 
+## The leakage gate
+
+`plumb gate on` keeps an agent from finishing while MLR201, MLR202, MLR203 or MLR204 fails. The skill
+has a Stop hook for Claude Code that runs the four checks each time the agent tries to end its turn. It
+does nothing in a project where the gate isn't on. After three tries in one turn it lets the agent stop
+and tells you what is still open.
+
+Ignoring a check, loosening its tolerance or taking its data away doesn't close it. To accept a finding,
+say why in `plumb.toml`:
+
+```toml
+[gate]
+waive = { MLR201 = "Repeat visits look alike once rounded; none is the same visit." }
+```
+
+`plumb gate check` runs the checks by hand and exits with status 1 while one is open. `plumb gate off`
+turns the gate off once none is. It sees only what these four checks see.
+
 ## Autoresearch: let an agent improve the model
 
 `plumb research` is [Karpathy's autoresearch](https://github.com/karpathy/autoresearch) loop
@@ -346,10 +390,10 @@ edit = ["src/churn/train.py", "src/churn/features.py"]
 ```
 
 ```bash
-uv run plumb research start      # score the unchanged code, create branch autoresearch/<tag>
-uv run plumb research try -m "drop the noise columns"   # score the edits, then keep or undo
-uv run plumb research log        # the rules, the score to beat, everything tried
-uv run plumb research finish     # score the first and best versions once on the test set
+plumb research start      # score the unchanged code, create branch autoresearch/<tag>
+plumb research try -m "drop the noise columns"   # score the edits, then keep or undo
+plumb research log        # the rules, the score to beat, everything tried
+plumb research finish     # score the first and best versions once on the test set
 ```
 
 plumb doesn't start an agent. After `start`, tell a coding agent to "read
@@ -422,12 +466,15 @@ your name on it only if you agree.
 
 ## Examples
 
+They are in [evals/optimize-ml/examples](https://github.com/lawwu/skills/tree/main/evals/optimize-ml/examples).
+From this folder in a clone of the repo:
+
 ```bash
-uv sync
-uv run python examples/make_examples.py      # generates data and models (gitignored)
-uv run plumb audit examples/churn_good --budget examples/churn_good/plumb-budget.toml
-uv run plumb audit examples/churn_leaky
-uv run plumb audit examples/churn_vertex       # compiled Vertex AI pipelines only
+E=../../../../../evals/optimize-ml/examples
+uv run python $E/make_examples.py             # generates data and models (gitignored)
+uv run plumb audit $E/churn_good --budget $E/churn_good/plumb-budget.toml
+uv run plumb audit $E/churn_leaky
+uv run plumb audit $E/churn_vertex            # compiled Vertex AI pipelines only
 ```
 
 - `churn_good` scores ML Test Score 4.5. It has a temporal split, an export gate, a
@@ -445,28 +492,18 @@ uv run plumb audit examples/churn_vertex       # compiled Vertex AI pipelines on
 
 ## Development
 
+plumb had its own repo, [lawwu/plumb](https://github.com/lawwu/plumb), before it moved here. In this
+folder:
+
 ```bash
 uv sync
-uv run pytest
+uv run pytest -n auto
 uv run ruff check
 uv run ty check
-uvx zizmor .github/
 ```
 
-CI runs the tests on the oldest and newest Python plumb supports, ruff, ty, and two checks
-on the workflows themselves. `.github/workflows/actions.lock` records the exact commit of
-every action, and CI fails if a workflow uses one it doesn't record or a tag has moved.
-After changing a workflow, relock with `gh actions-lock` (a GitHub CLI extension:
-`gh extension install github/gh-actions-lock`). Keep comments off `uses:` lines; relocking
-drops them. Dependabot proposes Actions and `uv.lock` updates weekly, each at least 7 days
-old. Patch updates merge themselves once every other check passes; minor and major updates
-wait for a person.
-
-### Versions
-
-People install plumb from `main`, so every change to `src/` that lands there is a release. Raise
-`version` in `pyproject.toml` with it (the only place it's written) and run `uv lock`; CI fails a
-pull request that forgets. If an old copy still runs, add `--refresh` to `uvx`.
+CI runs these on the oldest and newest Python plumb supports. Raise `version` in `pyproject.toml` and
+run `uv lock` when a change can move someone's score, because every report prints the version.
 
 ## Credit
 
@@ -497,8 +534,6 @@ The ML Test Score's numbering and scoring are from the
   them from the live project (endpoint traffic splits, older Model Registry versions).
 - Pipeline step roles are inferred from names. A step called `step-component` that
   trains reveals nothing; give steps display names (`task.set_display_name("Train")`).
-- Next steps: an agentic reviewer tier for the judgment tests (it would read the repo,
-  answer each test's question with cited evidence, and be shown separately from the
-  deterministic checks); adapters for PyTorch and CatBoost; a live Vertex AI gatherer
+- Next steps: adapters for PyTorch and CatBoost; a live Vertex AI gatherer
   (pipeline run history so Monitor 6 and 7 can detect regressions across runs, Model
   Registry versions, endpoint traffic splits, Model Monitoring jobs).

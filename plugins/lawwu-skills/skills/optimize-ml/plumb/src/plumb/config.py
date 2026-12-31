@@ -33,6 +33,9 @@ Everything is optional. With no plumb.toml, plumb audits the repo statically
     [checks]
     ignore = ["MLR301"]             # checks not to run, by ID or name (`plumb checks` lists them)
 
+    [gate]                          # `plumb gate`: leakage findings to accept, each with a reason
+    waive = { MLR201 = "why this one is not leakage" }
+
     [pipeline]                      # Vertex AI / Kubeflow pipelines (optional)
     spec = ["pipelines/train.yaml"] # compiled KFP specs; any in the repo are found anyway
     compile = ["src/pipe.py:train"] # or compile pipeline functions (runs the project's code)
@@ -198,6 +201,7 @@ class Settings:
     research: ResearchConfig = field(default_factory=ResearchConfig)
     answers: dict[str, dict[str, Any]] = field(default_factory=dict)  # ml-review.toml
     ignore: frozenset[str] = frozenset()  # names of checks that are turned off
+    waive: dict[str, str] = field(default_factory=dict)  # leakage findings accepted, and why
 
     def tol(self, key: str) -> Any:
         if key in self.budget.tolerances:
@@ -288,6 +292,16 @@ def _ignored(raw: dict[str, Any], more: Iterable[str], budget: Budget) -> frozen
     return ignore
 
 
+def _waived(raw: dict[str, Any]) -> dict[str, str]:
+    if unknown := set(raw) - {"waive"}:
+        raise ValueError(f"unknown [gate] setting(s): {sorted(unknown)}")
+    waive = {rubric.check_name(c): why for c, why in raw.get("waive", {}).items()}
+    for check, why in waive.items():
+        if not isinstance(why, str) or len(why.split()) < 3:
+            raise ValueError(f"[gate] waive: say why {check} is not a problem, in a sentence")
+    return waive
+
+
 def load(root: Path, config: Path | None = None, budget: Path | None = None,
          ignore: Iterable[str] = ()) -> Settings:
     from plumb import review  # review needs Settings from here
@@ -366,4 +380,5 @@ def load(root: Path, config: Path | None = None, budget: Path | None = None,
         research=_research(raw.get("research", {})),
         answers=review.load(root),
         ignore=_ignored(raw.get("checks", {}), ignore, asserted),
+        waive=_waived(raw.get("gate", {})),
     )

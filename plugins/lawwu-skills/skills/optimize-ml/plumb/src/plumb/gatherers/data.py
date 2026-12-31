@@ -320,7 +320,10 @@ def _encode(train: pd.Series, other: pd.Series) -> tuple[np.ndarray, np.ndarray]
             other.astype(float).fillna(fill).to_numpy().reshape(-1, 1),
         )
     cats = {v: i for i, v in enumerate(train.astype(str).unique())}
-    enc = lambda s: s.astype(str).map(cats).fillna(-1).to_numpy().reshape(-1, 1)
+
+    def enc(s):
+        return s.astype(str).map(cats).fillna(-1).to_numpy().reshape(-1, 1)
+
     return enc(train), enc(other)
 
 

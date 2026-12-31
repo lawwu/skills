@@ -7,9 +7,11 @@
     plumb init [PATH]       write a starter plumb.toml
     plumb research start|try|log|finish [PATH]
                             an autoresearch loop: score a change, keep it only if it's better
+    plumb gate on|check|off [PATH]
+                            keep an agent from finishing while a leakage check fails
 
 Exit status: 0 on success (an experiment that is discarded is still a success),
-1 when a budget assertion at level "error" fails, 2 on a usage or config error.
+1 when a budget assertion at level "error" fails or `gate check` finds leakage, 2 on a usage or config error.
 """
 
 from __future__ import annotations
@@ -51,6 +53,9 @@ STARTER = """\
 
 [checks]
 # ignore = ["MLR310"]  # checks not to run; `plumb checks` lists them
+
+[gate]
+# waive = { MLR201 = "why this one is not leakage" }
 
 [budget]
 # min = { ml_test_score = 1.0, health = 0.8 }
@@ -213,6 +218,27 @@ def cmd_research(args) -> int:
     return 0
 
 
+def cmd_gate(args) -> int:
+    from plumb import gate
+
+    root = Path(args.path).resolve()
+    try:
+        if args.action == "hook":
+            event = json.loads(sys.stdin.read() or "{}")
+            if (answer := gate.hook(root, event)) is not None:
+                print(json.dumps(answer))
+        elif args.action == "check":
+            passed, text = gate.check(root)
+            print(text)
+            return 0 if passed else 1
+        else:
+            print(gate.on(root) if args.action == "on" else gate.off(root, args.reason))
+    except (gate.GateError, ValueError, OSError) as e:
+        print(f"plumb: {e}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="plumb", description=__doc__.split("\n")[0])
     ap.add_argument("--version", action="version", version=f"plumb {__version__}")
@@ -248,6 +274,17 @@ def main(argv: list[str] | None = None) -> int:
         if name == "try":
             x.add_argument("-m", "--message", required=True, help="what this experiment changes")
         x.set_defaults(fn=cmd_research)
+    g = sub.add_parser("gate", help="keep an agent from finishing while a leakage check fails")
+    actions = g.add_subparsers(dest="action", required=True)
+    for name, text in [("on", "run the leakage checks and turn the gate on"),
+                       ("check", "run them; exit 1 while any is open"),
+                       ("off", "turn the gate off, once none is open"),
+                       ("hook", "for the skill's Stop hook")]:
+        x = actions.add_parser(name, help=text)
+        x.add_argument("path", nargs="?", default=".")
+        if name == "off":
+            x.add_argument("--reason", help="why to stop with checks still open")
+        x.set_defaults(fn=cmd_gate)
     args = ap.parse_args(argv)
     return args.fn(args)
 
