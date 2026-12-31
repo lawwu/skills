@@ -385,19 +385,28 @@ def instruction_rows(repo: Repo) -> Iterator[Row]:
         folder = PurePosixPath(claude).parent
         return str((folder.parent if folder.name == ".claude" else folder) / "AGENTS.md")
 
+    def above(file: str, other: str) -> bool:
+        """Whether this file sits in a folder above the one the other's instructions cover."""
+        return PurePosixPath(file).parent in PurePosixPath(home(other)).parent.parents
+
+    names = ("AGENTS.md", "CLAUDE.md")
     leads_to = {f: target(f) for f in repo.links if (repo.root / f).is_symlink()}
     plain = []
     for f in sorted(named("CLAUDE.md")):
         to, agents = leads_to.get(f), home(f)
         # Linked AGENTS.md and CLAUDE.md files get a row of their own.
         others = sorted(
-            k
-            for k, where in leads_to.items()
-            if where == f and PurePosixPath(k).name not in ("AGENTS.md", "CLAUDE.md")
+            k for k, where in leads_to.items() if where == f and PurePosixPath(k).name not in names
         )
         repoint = f", then point {', '.join(others)} at {agents}" if others else ""
         if to and not (repo.root / f).exists():
             yield "GAP", rule, f"{f} is a broken link to {to}: delete it{repoint}"
+        elif to and PurePosixPath(to).name in names and above(to, f):
+            yield (
+                "GAP",
+                rule,
+                f"{f} is a link to {to}, which covers this folder: delete it{repoint}",
+            )
         elif to == agents:
             yield "GAP", rule, f"{f} is a link to {to}: delete the link, don't rename it{repoint}"
         elif to:

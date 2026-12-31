@@ -311,7 +311,8 @@ Dependabot alerts are on, since they cover the same advisories.
   - **Symlinks:** end with one real `AGENTS.md` in each folder and no link between the two names.
     Look first with `git ls-files -s | grep ^120000` and `readlink`, because renaming a link over
     its own target destroys the text.
-    - `CLAUDE.md` links to the `AGENTS.md` beside it: `git rm CLAUDE.md`.
+    - `CLAUDE.md` links to the `AGENTS.md` beside it: `git rm CLAUDE.md`. Do the same for
+      a link in a subfolder to the file in a folder above, which already covers it.
     - `AGENTS.md` links to `CLAUDE.md`: `git rm AGENTS.md`, then `git mv CLAUDE.md AGENTS.md`.
     - Either links to any other file: `git rm` the links, then `git mv` that file to `AGENTS.md`.
       If it lies outside the repo or is used elsewhere, ask first. An `AGENTS.md` in another

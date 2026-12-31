@@ -149,7 +149,7 @@ fix = "references/setup.md#other-file-types"
 
 [[rule]]
 id = "one-instructions-file"
-says = "AGENTS.md holds the instructions for agents, with no CLAUDE.md beside it: that would stop Claude Code from reading AGENTS.md."
+says = "AGENTS.md holds the instructions for agents, with no CLAUDE.md beside it, not even a symlink: that would stop Claude Code from reading AGENTS.md."
 applies = ["all"]
 judged_by = "script"
 fix = "references/setup.md#docs"
