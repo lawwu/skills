@@ -380,24 +380,33 @@ def instruction_rows(repo: Repo) -> Iterator[Row]:
         """Where a link leads, from the root of the repo. Follows one step, so chains show."""
         return os.path.normpath(os.path.join(os.path.dirname(link), os.readlink(repo.root / link)))
 
+    def home(claude: str) -> str:
+        """The AGENTS.md that takes over from this CLAUDE.md."""
+        folder = PurePosixPath(claude).parent
+        return str((folder.parent if folder.name == ".claude" else folder) / "AGENTS.md")
+
     leads_to = {f: target(f) for f in repo.links if (repo.root / f).is_symlink()}
     plain = []
     for f in sorted(named("CLAUDE.md")):
-        to = leads_to.get(f)
-        pointing = sorted(link for link, where in leads_to.items() if where == f)
+        to, agents = leads_to.get(f), home(f)
+        # Linked AGENTS.md and CLAUDE.md files get a row of their own.
+        others = sorted(
+            k
+            for k, where in leads_to.items()
+            if where == f and PurePosixPath(k).name not in ("AGENTS.md", "CLAUDE.md")
+        )
+        repoint = f", then point {', '.join(others)} at {agents}" if others else ""
         if to and not (repo.root / f).exists():
-            yield "GAP", rule, f"{f} is a broken link to {to}: delete it"
-        elif to and PurePosixPath(to).name == "AGENTS.md":
-            yield "GAP", rule, f"{f} is a link to {to}: delete the link, don't rename it"
+            yield "GAP", rule, f"{f} is a broken link to {to}: delete it{repoint}"
+        elif to == agents:
+            yield "GAP", rule, f"{f} is a link to {to}: delete the link, don't rename it{repoint}"
         elif to:
-            yield "GAP", rule, f"{f} is a link to {to}, whose text belongs in AGENTS.md"
-        elif pointing:
-            detail = f"{f} is the real file behind {', '.join(pointing)}"
-            yield (
-                "GAP",
-                rule,
-                f"{detail}: delete any AGENTS.md link, rename it to AGENTS.md, repoint other links",
-            )
+            yield "GAP", rule, f"{f} is a link to {to}, whose text belongs in {agents}{repoint}"
+        elif leads_to.get(agents) == f:
+            detail = f"{agents} is a link to {f}: delete the link, then rename {f} to it"
+            yield "GAP", rule, detail + repoint
+        elif others:
+            yield "GAP", rule, f"move {f} into {agents}{repoint}"
         else:
             plain.append(f)
     if plain:
@@ -407,8 +416,9 @@ def instruction_rows(repo: Repo) -> Iterator[Row]:
         )
         yield "GAP", rule, detail + more
     for f in sorted(named("AGENTS.md")):
-        if f in leads_to and PurePosixPath(leads_to[f]).name != "CLAUDE.md":
-            yield "GAP", rule, f"{f} is a link to {leads_to[f]}: make it the real file"
+        to = leads_to.get(f)
+        if to and not (PurePosixPath(to).name == "CLAUDE.md" and home(to) == f):
+            yield "GAP", rule, f"{f} is a link to {to}: make it the real file"
 
 
 def hygiene_rows(repo: Repo) -> Iterator[Row]:

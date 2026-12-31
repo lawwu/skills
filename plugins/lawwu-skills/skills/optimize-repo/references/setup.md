@@ -311,10 +311,11 @@ Dependabot alerts are on, since they cover the same advisories.
   - **Symlinks:** end with one real `AGENTS.md` in each folder and no link between the two names.
     Look first with `git ls-files -s | grep ^120000` and `readlink`, because renaming a link over
     its own target destroys the text.
-    - `CLAUDE.md` links to `AGENTS.md`: `git rm CLAUDE.md`. Nothing else changes.
+    - `CLAUDE.md` links to the `AGENTS.md` beside it: `git rm CLAUDE.md`.
     - `AGENTS.md` links to `CLAUDE.md`: `git rm AGENTS.md`, then `git mv CLAUDE.md AGENTS.md`.
-    - Both link to a third file: `git rm` both links, then `git mv` that file to `AGENTS.md`. If
-      it lies outside the repo or is shared with other repos, ask first.
+    - Either links to any other file: `git rm` the links, then `git mv` that file to `AGENTS.md`.
+      If it lies outside the repo or is used elsewhere, ask first. An `AGENTS.md` in another
+      folder counts as used elsewhere: it covers only that folder, so the root needs its own.
     - Point other links to the old name, such as `GEMINI.md`, at `AGENTS.md`. Then check that
       `AGENTS.md` is a regular file with the same text as before.
   - By default Claude Code reads `AGENTS.md` only if there's no `CLAUDE.md`, `.claude/CLAUDE.md`
