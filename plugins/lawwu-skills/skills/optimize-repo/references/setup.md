@@ -84,9 +84,9 @@ python-platform = "linux"   # where it runs, so a Mac and CI agree
 ```
 
 - Run it in the project's environment (`uv run ty check`) so that it can see the dependencies.
-- Run it once on the newest Python too: `uv run --isolated --locked --python 3.15 ty check
-  --python-version 3.15`. Packages such as numpy ship different versions, and so different types,
-  for each Python.
+- Check with the packages of that same Python version, which is why the lint job below sets
+  `UV_PYTHON`. Packages such as numpy ship different versions for each Python, and ty set to 3.11
+  reports errors that aren't real when it reads the types of a package installed for 3.15.
 - Most early findings are missing stubs, `None` that isn't handled, and wrong annotations. The
   second kind is often a real bug.
 - Dozens of findings often share one cause. `spec_from_file_location` returns an optional, for
@@ -127,6 +127,8 @@ jobs:
     name: ruff and ty
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      UV_PYTHON: '3.11'  # the same as python-version for ty
     steps:
       - uses: actions/checkout@v7.0.1
         with:

@@ -86,8 +86,7 @@ The commands, configs and traps for each item are in
 1. **uv**: `pyproject.toml` and a committed `uv.lock` replace requirements files, `setup.py` and
    Poetry. Resolved versions stay the same; upgrades are a separate change.
 2. **ruff**: replaces black, isort and flake8. Fix or explain each finding.
-3. **ty**: replaces mypy or pyright. Checks against the oldest supported Python; run it once on
-   the newest too.
+3. **ty**: replaces mypy or pyright. Checks against the oldest supported Python.
 4. **Tests and CI**: every check runs on pull requests, from the lockfile (`--locked`), on the
    oldest and newest supported Python.
 5. **Workflow security**: follow the `lock-github-actions` skill for actions.lock and zizmor.
