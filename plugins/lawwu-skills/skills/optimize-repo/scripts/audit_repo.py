@@ -9,6 +9,7 @@ Usage: uv run audit_repo.py [PATH ...] [--no-github]
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import tomllib
@@ -51,6 +52,8 @@ class Repo:
         self.root = Path(top.strip())
         listed = run(["git", "ls-files", "-z"], self.root)[1].split("\0")
         self.files = [f for f in listed if f and (self.root / f).is_file()]
+        staged = run(["git", "ls-files", "-s", "-z"], self.root)[1].split("\0")
+        self.links = [f.split("\t", 1)[1] for f in staged if f.startswith("120000 ")]
         self.workflows = {
             f: self.text(f)
             for f in self.files
@@ -366,6 +369,48 @@ def dependabot_rows(repo: Repo) -> Iterator[Row]:
             yield "GAP", rule, f"no {key} for {', '.join(without)} ({why})"
 
 
+def instruction_rows(repo: Repo) -> Iterator[Row]:
+    """Find what stands between the repo and one real AGENTS.md per folder."""
+    rule = "one-instructions-file"
+
+    def named(name: str) -> list[str]:
+        return [f for f in {*repo.files, *repo.links} if PurePosixPath(f).name == name]
+
+    def target(link: str) -> str:
+        """Where a link leads, from the root of the repo. Follows one step, so chains show."""
+        return os.path.normpath(os.path.join(os.path.dirname(link), os.readlink(repo.root / link)))
+
+    leads_to = {f: target(f) for f in repo.links if (repo.root / f).is_symlink()}
+    plain = []
+    for f in sorted(named("CLAUDE.md")):
+        to = leads_to.get(f)
+        pointing = sorted(link for link, where in leads_to.items() if where == f)
+        if to and not (repo.root / f).exists():
+            yield "GAP", rule, f"{f} is a broken link to {to}: delete it"
+        elif to and PurePosixPath(to).name == "AGENTS.md":
+            yield "GAP", rule, f"{f} is a link to {to}: delete the link, don't rename it"
+        elif to:
+            yield "GAP", rule, f"{f} is a link to {to}, whose text belongs in AGENTS.md"
+        elif pointing:
+            detail = f"{f} is the real file behind {', '.join(pointing)}"
+            yield (
+                "GAP",
+                rule,
+                f"{detail}: delete any AGENTS.md link, rename it to AGENTS.md, repoint other links",
+            )
+        else:
+            plain.append(f)
+    if plain:
+        more = f" and {len(plain) - 4} more" if len(plain) > 4 else ""
+        detail = (
+            f"move into AGENTS.md, which Claude Code skips if it's there: {', '.join(plain[:4])}"
+        )
+        yield "GAP", rule, detail + more
+    for f in sorted(named("AGENTS.md")):
+        if f in leads_to and PurePosixPath(leads_to[f]).name != "CLAUDE.md":
+            yield "GAP", rule, f"{f} is a link to {leads_to[f]}: make it the real file"
+
+
 def hygiene_rows(repo: Repo) -> Iterator[Row]:
     if not repo.hooks:
         yield "ASK", "hooks-catch-secrets", "no prek/pre-commit config"
@@ -376,13 +421,7 @@ def hygiene_rows(repo: Repo) -> Iterator[Row]:
 
     if not repo.named("README*"):
         yield "GAP", "repo-explains-itself", "no README"
-    claude = [f for f in repo.files if PurePosixPath(f).name == "CLAUDE.md"]
-    if claude:
-        yield (
-            "GAP",
-            "one-instructions-file",
-            f"move into AGENTS.md, which Claude Code skips if it's there: {', '.join(claude[:4])}",
-        )
+    yield from instruction_rows(repo)
     if (repo.root / "CLAUDE.local.md").exists():
         yield (
             "ASK",

@@ -308,6 +308,15 @@ Dependabot alerts are on, since they cover the same advisories.
   with Bedrock or telemetry off). If there's no `AGENTS.md`, `git mv` it. If there are both,
   merge what differs into `AGENTS.md`, show the user any conflicts, then delete it. `@file`
   imports keep working. Do the same in subfolders, and update links and workflows that name it.
+  - **Symlinks:** end with one real `AGENTS.md` in each folder and no link between the two names.
+    Look first with `git ls-files -s | grep ^120000` and `readlink`, because renaming a link over
+    its own target destroys the text.
+    - `CLAUDE.md` links to `AGENTS.md`: `git rm CLAUDE.md`. Nothing else changes.
+    - `AGENTS.md` links to `CLAUDE.md`: `git rm AGENTS.md`, then `git mv CLAUDE.md AGENTS.md`.
+    - Both link to a third file: `git rm` both links, then `git mv` that file to `AGENTS.md`. If
+      it lies outside the repo or is shared with other repos, ask first.
+    - Point other links to the old name, such as `GEMINI.md`, at `AGENTS.md`. Then check that
+      `AGENTS.md` is a regular file with the same text as before.
   - By default Claude Code reads `AGENTS.md` only if there's no `CLAUDE.md`, `.claude/CLAUDE.md`
     or `CLAUDE.local.md` in that folder or above, so one leftover file silently turns it off.
     A `CLAUDE.local.md` is personal and untracked: tell the user instead of deleting it.
