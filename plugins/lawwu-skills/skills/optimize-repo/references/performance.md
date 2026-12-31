@@ -196,7 +196,7 @@ Before reporting a number, answer these from a run, not from reading the code:
 - **Was each side set up as in production?** Release build, real settings, the same versions and
   data. Otherwise it compares settings, not code.
 - **Did the work happen?** Have the benchmark print how much it did (rows, requests, files) and
-  how many errors it hit.
+  how many errors it hit. See "Less work" below.
 
 ## False wins
 

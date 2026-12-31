@@ -142,7 +142,8 @@ jobs:
 - Add steps to the existing workflow and keep its test runner (`unittest` is fine). The file
   above is for a repo that has none.
 - `--locked` fails when `uv.lock` doesn't match `pyproject.toml`. A plain `uv sync` quietly
-  updates it, so CI tests something nobody committed.
+  updates it, so CI tests something nobody committed. `--frozen` installs from the lockfile
+  without checking it, so a stale one passes: use it only where `uv lock --check` has run.
 - An app that runs on one Python version needs no matrix.
 - Turn off caching in jobs that publish or deploy, so a poisoned cache can't reach a release.
 - With no tests, add one that runs the main command. Don't write a whole suite unasked.
@@ -209,6 +210,8 @@ updates:
 
 - Repeat the entry for each ecosystem the audit lists: `github-actions`, `npm`, `docker`,
   `docker-compose` and so on. Use `directories` for several folders.
+- `pre-commit` covers the hooks: it updates each `rev` in `.pre-commit-config.yaml`. It doesn't
+  read `prek.toml`; update that with `prek update`.
 - Ignore major versions that need work by hand, such as a Postgres or Node base image.
 - If the repo uses Renovate, keep it and set `minimumReleaseAge` instead.
 - **Merging patches automatically (`lawwu` repos).** Copy the caller workflow from "Merge
@@ -296,11 +299,11 @@ Dependabot alerts are on, since they cover the same advisories.
   what must never be touched, the reasons behind odd choices, and traps. It is read on every
   task, so leave out what one look at a config file or `--help` would show; copies go stale.
   Check every command by running it.
-- **Repeated mistakes:** `git log -E -i --grep='^(revert|fix)' --oneline` and the review comments
-  (`gh api --paginate repos/<owner>/<repo>/pulls/comments`) show what keeps going wrong. For a mistake made
-  twice, use the strongest fix that is cheap: a design that rules it out, then a type, then a
-  lint rule or test. Write it in `AGENTS.md` only if it needs judgment. Show that the new check
-  fails on the old mistake. If nothing has repeated, add nothing.
+- **Repeated mistakes:** `git log -E -i --grep='^(revert|fix)' --oneline` and the review
+  comments (`gh api --paginate repos/<owner>/<repo>/pulls/comments`) show what keeps going
+  wrong. For a mistake made twice, use the strongest fix that is cheap: a design that rules it
+  out, then a type, then a lint rule or test. Write it in `AGENTS.md` only if it needs judgment.
+  Show that the new check fails on the old mistake. If nothing has repeated, add nothing.
 - **`CLAUDE.md`:** remove it. Claude Code reads `AGENTS.md` itself from version 2.1.277 (2.1.281
   with Bedrock or telemetry off). If there's no `AGENTS.md`, `git mv` it. If there are both,
   merge what differs into `AGENTS.md`, show the user any conflicts, then delete it. `@file`

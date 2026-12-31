@@ -34,6 +34,11 @@ def run(cmd: list[str], cwd: Path) -> tuple[int, str]:
     return done.returncode, done.stdout
 
 
+def without_comments(text: str) -> str:
+    """Comments mention tools and commands ("was mypy", "run `ruff check` locally") that aren't used."""
+    return re.sub(r"(^|\s)#.*", "", text, flags=re.MULTILINE)
+
+
 class NotARepo(Exception):
     pass
 
@@ -51,11 +56,11 @@ class Repo:
             for f in self.files
             if re.fullmatch(r"\.github/workflows/[^/]+\.ya?ml", f)
         }
-        # Comments mention commands ("run `ruff check` locally") that CI doesn't run.
         self.ci = "\n".join(
-            re.sub(r"(^|\s)#.*", "", line)
-            for body in self.workflows.values()
-            for line in re.sub(r"\\\n\s*", " ", body).splitlines()
+            without_comments(re.sub(r"\\\n\s*", " ", body)) for body in self.workflows.values()
+        )
+        self.hooks = without_comments(
+            self.text(".pre-commit-config.yaml") or self.text("prek.toml")
         )
 
     def text(self, name: str) -> str:
@@ -74,6 +79,30 @@ class Repo:
 def parent(name: str) -> str:
     folder = str(PurePosixPath(name).parent)
     return "/" if folder == "." else f"/{folder}"
+
+
+def declared(node: object, inside: bool = False) -> Iterator[str]:
+    """Package names in every dependency list or table of a pyproject.toml."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if inside and not isinstance(value, list):
+                yield key.lower()  # Poetry: name = "version"
+            yield from declared(value, inside or "dependenc" in key)
+    elif isinstance(node, list) and inside:
+        for item in node:
+            if isinstance(item, str) and (name := re.match(r"[\w.-]+", item)):
+                yield name[0].lower()
+
+
+def tools_in_use(configs: dict[str, dict], hooks: list[str]) -> set[str]:
+    """Tools that are configured, depended on or run by a hook. Prose about them doesn't count."""
+    found: set[str] = set()
+    for config in configs.values():
+        found |= {*config.get("tool", {}), *declared(config)}
+    for text in hooks:
+        for value in re.findall(r"\b(?:id|entry)\b[\"']?\s*[:=]\s*(.*)", text):
+            found |= set(re.findall(r"\w+", value))
+    return found
 
 
 def python_rows(repo: Repo) -> Iterator[Row]:
@@ -111,27 +140,33 @@ def python_rows(repo: Repo) -> Iterator[Row]:
             yield "GAP", "python-on-uv", f"{name} has no requires-python"
     if re.search(r"\bpip3? install\b", repo.ci):
         yield "GAP", "python-on-uv", "CI uses pip install"
-    pinned = re.search(r"\bUV_(LOCKED|FROZEN)\b", repo.ci)
-    if not pinned and re.search(r"\buv sync\b(?!.*--(locked|frozen))", repo.ci):
+    # --frozen installs from the lockfile without checking that it matches pyproject.toml.
+    checked = re.search(r"\bUV_LOCKED\b|\buv lock\b.*--(check|locked)\b", repo.ci)
+    some_locked = re.search(r"\buv (sync|run)\b.*--locked\b", repo.ci)
+    loose_sync = re.search(r"\buv sync\b(?!.*--locked\b)", repo.ci)
+    frozen = re.search(r"\bUV_FROZEN\b|\buv (sync|run)\b.*--frozen\b", repo.ci)
+    if not checked and (loose_sync or (frozen and not some_locked)):
+        how = "with --frozen" if frozen else "without --locked"
         yield (
             "GAP",
             "ci-uses-lockfile",
-            "CI runs uv sync without --locked, so a stale lockfile passes",
+            f"CI runs uv {how}, so a stale lockfile passes; use --locked",
         )
 
-    settings = "\n".join(repo.text(f) for f in [*projects, *repo.named(".pre-commit-config.yaml")])
-    replaced = [t for t in LEGACY_PYTHON if re.search(rf"(tool\.|[\"'/ -]){t}\b", settings)]
+    tools = tools_in_use(
+        configs, [without_comments(repo.text(f)) for f in repo.named(".pre-commit-config.yaml")]
+    )
+    replaced = [t for t in LEGACY_PYTHON if t in tools]
     if replaced:
         yield "GAP", "code-is-linted", f"tools that ruff or ty can replace: {', '.join(replaced)}"
 
-    has_ruff = bool(repo.named("ruff.toml", ".ruff.toml")) or "ruff" in settings
+    has_ruff = bool(repo.named("ruff.toml", ".ruff.toml")) or "ruff" in tools
     for rule, tool, present, command in (
         ("code-is-linted", "ruff", has_ruff, r"\bruff (check|format)\b"),
-        ("types-are-checked", "ty", bool(re.search(r"\bty\b", settings)), r"\bty check\b"),
+        ("types-are-checked", "ty", "ty" in tools, r"\bty check\b"),
     ):
         # Hooks count as CI when a workflow runs all of them.
-        hooks = repo.text(".pre-commit-config.yaml")
-        hooked = re.search(rf"\b{tool}\b", hooks) and re.search(r"prek|pre-commit", repo.ci)
+        hooked = re.search(rf"\b{tool}\b", repo.hooks) and re.search(r"prek|pre-commit", repo.ci)
         in_ci = bool(re.search(command, repo.ci) or hooked)
         if present and in_ci:
             yield "OK", rule, f"{tool} is configured and runs in CI"
@@ -193,9 +228,7 @@ def workflow_rows(repo: Repo) -> Iterator[Row]:
         ("workflows-are-linted", "zizmor", r"zizmor"),
         ("actions-are-locked", "actions.lock", r"verify-actions-lock|actions-lock --verify"),
     ):
-        hooked = label in repo.text(".pre-commit-config.yaml") and re.search(
-            r"prek|pre-commit", repo.ci
-        )
+        hooked = label in repo.hooks and re.search(r"prek|pre-commit", repo.ci)
         found = bool(re.search(pattern, repo.ci) or hooked)
         state = "is checked in CI" if found else "is not checked in CI"
         yield "OK" if found else "GAP", rule, f"{label} {state}"
@@ -203,7 +236,7 @@ def workflow_rows(repo: Repo) -> Iterator[Row]:
 
 def other_rows(repo: Repo) -> Iterator[Row]:
     """Checks that only apply to repos holding a certain kind of file."""
-    checks = repo.ci + repo.text(".pre-commit-config.yaml")
+    checks = repo.ci + repo.hooks
     shell = repo.named("*.sh", "*.bash")
     js = [f for f in repo.named("*.js", "*.mjs", "*.ts", "*.tsx") if ".min." not in f]
     ts = [f for f in repo.named("*.ts", "*.tsx") if not f.endswith(".d.ts")]
@@ -273,6 +306,13 @@ def ecosystems(repo: Repo) -> dict[str, set[str]]:
 
     if repo.workflows:
         found["github-actions"] = {"/"}
+    # Local hooks have no version of their own to update.
+    hooks = [
+        f
+        for f in repo.named(".pre-commit-config.yaml")
+        if re.search(r"\brepo\b[\"']?:\s*[\"']?(https?:|git@|ssh:)", without_comments(repo.text(f)))
+    ]
+    add("pre-commit", hooks)
     add("uv", repo.named("uv.lock"))
     add("pip", [f for f in repo.named("requirements*.txt") if parent(f) not in found.get("uv", ())])
     add("npm", repo.named("package-lock.json", "pnpm-lock.yaml", "yarn.lock"))
@@ -317,7 +357,7 @@ def dependabot_rows(repo: Repo) -> Iterator[Row]:
             f"covers {', '.join(sorted(needed)) or 'nothing (nothing needed)'}",
         )
     for key, why in (
-        ("cooldown", "a brand-new release is proposed at once"),
+        ("cooldown", "the default is only 3 days"),
         ("groups", "one PR per package"),
     ):
         without = sorted({str(u.get("package-ecosystem")) for u in updates if key not in u})
@@ -327,10 +367,9 @@ def dependabot_rows(repo: Repo) -> Iterator[Row]:
 
 
 def hygiene_rows(repo: Repo) -> Iterator[Row]:
-    hooks = repo.text(".pre-commit-config.yaml") or repo.text("prek.toml")
-    if not hooks:
+    if not repo.hooks:
         yield "ASK", "hooks-catch-secrets", "no prek/pre-commit config"
-    elif "detect-private-key" not in hooks:
+    elif "detect-private-key" not in repo.hooks:
         yield "GAP", "hooks-catch-secrets", "no detect-private-key hook"
     else:
         yield "OK", "hooks-catch-secrets", "configured"
