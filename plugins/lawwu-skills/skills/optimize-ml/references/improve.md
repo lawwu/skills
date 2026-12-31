@@ -61,8 +61,13 @@ experiments = 20
 If no function returns an unfitted model, split one out of the training script first, without changing
 what it does. Then run `plumb research start`, which writes `.plumb/program.md`. Follow that file:
 it has the loop and its rules. In short, make one change, run `plumb research try -m "what and why"`,
-and let it keep or undo the change. It keeps a gain only if it is larger than chance across the
+and let it keep or undo the change. An undone edit is saved as `.plumb/research/<tag>/NNN.patch`; the next
+try starts again from the last kept version. It keeps a gain only if it is larger than chance across the
 folds, or if the code got smaller and the score held.
+
+plumb judges one metric. If people act on the probabilities or amounts themselves, also compare the
+average prediction with the average outcome on the validation folds after each kept change: AUC can rise
+while they get worse.
 
 For other models, follow the same rules by hand: fixed validation folds inside train, one change at a
 time, a written log of every try, and a gain counts only if it is more than two standard errors of the

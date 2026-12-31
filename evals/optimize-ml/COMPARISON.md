@@ -1,6 +1,9 @@
 # plumb or a skill?
 
-**Keep plumb, and add the small [ml-review skill](../../skills/ml-review/SKILL.md) on top. Don't refactor plumb into a skill.** Each found faults the other missed:
+The earlier test, copied from the plumb repo, where the paths in it point. Both now live in
+[optimize-ml](../../plugins/lawwu-skills/skills/optimize-ml/SKILL.md). [README.md](README.md) has the newer test.
+
+**Keep plumb, and add the small ml-review skill on top. Don't refactor plumb into a skill.** Each found faults the other missed:
 
 - **plumb** found all 18 planted faults of the kinds it checks, the same way every time, in 4 to 43 seconds with no AI. It
   found none of the 8 faults that take judgment, such as a target that doesn't match the stated goal.

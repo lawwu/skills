@@ -45,6 +45,9 @@ uv run --with <skill-dir>/plumb plumb audit .                                   
 uvx --with-requirements requirements.txt --from <skill-dir>/plumb plumb audit .     # requirements.txt
 ```
 
+If loading the model fails with `ModuleNotFoundError` for one of the project's own files, put their folder
+on the path, for example `PYTHONPATH=src plumb audit .`.
+
 plumb needs Python 3.11, pandas 2.1 and scikit-learn 1.4 or later. If the project's pins are older, uv
 says so.
 

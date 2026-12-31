@@ -25,8 +25,7 @@ uvx --from "<skill-dir>/plumb" plumb
 ```
 
 It measures what code can: overlap, leaks, drift, baselines, slices, reproducibility. You judge
-what it can't: whether the target serves the goal, and when each value is known. In tests each
-found faults the other missed, so do both.
+what it can't: whether the target serves the goal, and when each value is known. Do both.
 
 ## 1. State the promise
 

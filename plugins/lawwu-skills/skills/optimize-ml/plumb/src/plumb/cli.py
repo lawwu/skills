@@ -27,7 +27,7 @@ from plumb.report import html, markdown
 
 STARTER = """\
 # plumb.toml: tell plumb where your data and model are. Every section is optional.
-# Paths are relative to this file. See `plumb rubric` for what is scored.
+# Paths are relative to the project. See `plumb rubric` for what is scored.
 
 [data]
 # train = "data/train.csv"
@@ -37,7 +37,7 @@ STARTER = """\
 # id_columns = ["id"]
 # weight = "sample_weight"   # if you sampled the rows: how many rows each one stands for
 # slices = []
-# sensitive = []
+# sensitive = []            # columns with a few groups, such as age_band rather than age
 
 [model]
 # path = "models/model.joblib"
