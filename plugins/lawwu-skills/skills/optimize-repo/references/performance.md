@@ -15,7 +15,9 @@ it against specific checks, and **report** ranked opportunities with an estimate
    production numbers already in the repo. If nothing says what matters, propose one workload
    that resembles real use and confirm it, or go ahead and say so if the user told you to.
 2. **Baseline.** Measure the unchanged code on that workload. Record the commit, machine,
-   runtime version, data size, command, number of runs, median and spread.
+   runtime version, data size, command, number of runs, median and spread. If you wrote the
+   benchmark, check that it can see the problem: slow the suspect code on purpose, and the
+   result has to move.
 3. **Profile.** Find where the time goes. Start with the program's own timings if it has any,
    and time a trivial command such as `--version`, which exposes slow startup. Then separate
    waiting (network, database, disk, locks) from computing with `/usr/bin/time -l <command>`
@@ -47,13 +49,15 @@ and say which. Stop when the goal is met.
 
 ## Comparing two versions
 
+`<skill-dir>` is the folder that holds SKILL.md.
+
 ```bash
 git worktree add --detach <scratch>/before <base commit>
 uv run <skill-dir>/scripts/compare_runs.py <scratch>/before . --runs 7 -- <command>
 ```
 
 It alternates the two versions, and prints medians, ranges, CPU time, how many pairs improved
-and the machine's load. Set up each checkout's own environment first, and confirm that each
+and the machine's load. On a busy machine, trust CPU time over elapsed time. Set up each checkout's own environment first, and confirm that each
 runs its own code: for Python, print the module's `__file__`.
 
 Run timings alone. Start nothing else until they end, and run long ones as a single background

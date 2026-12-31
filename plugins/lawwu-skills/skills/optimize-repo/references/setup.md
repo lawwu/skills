@@ -144,8 +144,10 @@ jobs:
 
 ## Workflow security
 
-Use the `lock-github-actions` skill. In repos owned by `lawwu`, use the shared actions instead
-of that skill's inline jobs:
+Use the `lock-github-actions` skill.
+
+**Only in repos owned by `lawwu`:** use the shared actions instead of that skill's inline jobs.
+Other owners may have their own, so check their repos before copying jobs around.
 
 ```yaml
 name: actions
@@ -170,6 +172,11 @@ jobs:
 
 [lawwu/actions](https://github.com/lawwu/actions) also has shared pieces for `npm ci`, PyPI,
 Docker, Pages and plugin frontmatter. Check its README before writing one of those by hand.
+
+**Publishing packages:** PyPI and npm both support trusted publishing, where the registry trusts
+one workflow in the repo and there is no token to leak. Replace a stored publishing token with
+it. The user has to register the workflow on the registry's site first, so ask, and delete the
+old token only after a release has worked.
 
 ## Dependabot
 

@@ -1,12 +1,12 @@
 ---
 name: optimize-repo
-description: Optimize a repository in two ways. Setup - audit its tooling and GitHub settings, then fix the gaps - uv, ruff, ty, tests in CI, zizmor and actions.lock, Dependabot with a cooldown, prek hooks, AGENTS.md, secret scanning and branch rules. Performance - measure first with Lighthouse, a profiler or a benchmark, rank the possible speedups with their trade-offs, fix the chosen ones and prove each with a before/after measurement. Use whenever someone wants to optimize, modernize, standardize, harden, clean up or audit a repo, add linting, type checking, CI or Dependabot, move from pip, poetry, black, flake8 or mypy to uv, ruff and ty, bring a repo up to the standard of their others, or make an app, site, API, script, test suite or CI faster, even if they name only one of these tools. For only locking GitHub Actions, use lock-github-actions.
+description: Optimize a repository in two ways. Setup - audit its tooling and GitHub settings, then fix the gaps - uv, ruff, ty, tests in CI, zizmor and actions.lock, Dependabot with a cooldown, prek hooks and AGENTS.md. Performance - measure first with Lighthouse, a profiler or a benchmark, rank the possible speedups with their trade-offs, fix the chosen ones and prove each with a before/after measurement. Use whenever someone wants to optimize, modernize, standardize, harden, clean up or audit a repo, add linting, type checking, CI or Dependabot, move from pip, poetry, black, flake8 or mypy to uv, ruff and ty, bring a repo up to the standard of their others, or make an app, site, API, script, test suite or CI faster, even if they name only one of these tools. For only locking GitHub Actions, use lock-github-actions.
 ---
 
 <!--
 The performance section is informed by Lighthouse (https://github.com/GoogleChrome/lighthouse)
 and Brendan Gregg's "Performance Prompts"
-(https://www.brendangregg.com/blog//2026-12-29/performance-prompts.html).
+(https://www.brendangregg.com/blog/2026-12-29/performance-prompts.html).
 -->
 
 # Optimize a repo
@@ -45,6 +45,8 @@ types-are-checked = "one-off analysis, not maintained"
 Fetch first, and audit an up-to-date default branch: a stale checkout reports gaps that were
 fixed long ago. If the checkout is behind or has uncommitted work, use a new worktree from
 `origin/<default branch>` and leave the original alone.
+
+`<skill-dir>` is the folder that holds this file.
 
 ```bash
 uv run <skill-dir>/scripts/audit_repo.py <repo> [<repo> ...]

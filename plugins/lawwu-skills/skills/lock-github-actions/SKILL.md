@@ -32,8 +32,9 @@ cooldown so a fresh release has time to be caught before it is proposed).
   git identity the repository is already configured with; don't change it.
 - Tools:
   - **gh-actions-lock** is a GitHub CLI extension. Don't change the user's own gh setup to run
-    it: install it into a scratch folder and point `XDG_DATA_HOME` at it for every call:
-    `XDG_DATA_HOME=<scratch>/ghdata gh extension install github/gh-actions-lock --pin <version>`.
+    it: install it into a scratch folder and point `XDG_DATA_HOME` at it, in
+    every shell that calls it: `export XDG_DATA_HOME=<scratch>/ghdata`, then
+    `gh extension install github/gh-actions-lock --pin <version>`.
     If they already have it installed, use theirs.
   - **zizmor** runs without installing: `uvx zizmor .github/` (or `pipx run zizmor`). Version
     1.32.0 or newer is required: it's the first that reads `actions.lock`, and older versions

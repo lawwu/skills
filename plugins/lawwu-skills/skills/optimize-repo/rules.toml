@@ -65,7 +65,7 @@ fix = "references/setup.md#ci"
 
 [[rule]]
 id = "jobs-have-time-limits"
-says = "CI jobs set timeout-minutes, and new pushes cancel older pull request runs. A stuck job otherwise runs for 6 hours."
+says = "Every CI job sets timeout-minutes. A stuck job otherwise runs for 6 hours."
 applies = ["workflows"]
 judged_by = "script"
 fix = "references/setup.md#ci"
@@ -92,6 +92,13 @@ judged_by = "script"
 fix = "references/setup.md#github-settings"
 
 [[rule]]
+id = "publishes-without-tokens"
+says = "Packages are published to PyPI or npm with trusted publishing. A stored token can be stolen and used from anywhere."
+applies = ["packages"]
+judged_by = "script"
+fix = "references/setup.md#workflow-security"
+
+[[rule]]
 id = "every-ecosystem-updated"
 says = "One updater, Dependabot or Renovate, covers every ecosystem in the repo and groups its pull requests."
 applies = ["all"]
@@ -100,7 +107,7 @@ fix = "references/setup.md#dependabot"
 
 [[rule]]
 id = "updates-wait-a-week"
-says = "New releases wait 7 days before they are proposed. Hijacked ones are usually pulled by then."
+says = "New releases wait about a week before they are proposed. Hijacked ones are usually pulled by then."
 applies = ["all"]
 judged_by = "script"
 fix = "references/setup.md#dependabot"

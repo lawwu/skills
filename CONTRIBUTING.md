@@ -90,7 +90,7 @@ the `actions` workflow checks the lockfile and lints the workflows on every pull
 
 3. Update `README.md` to add the skill to the Available Skills table in alphabetical order
 
-4. Add the skill to `.claude/settings.json`:
+4. If the repo has a `.claude/settings.json`, add the skill to it:
 
    ```json
    "Skill(lawwu-skills:skill-name)"

@@ -34,11 +34,15 @@ def run(cmd: list[str], cwd: Path) -> tuple[int, str]:
     return done.returncode, done.stdout
 
 
+class NotARepo(Exception):
+    pass
+
+
 class Repo:
     def __init__(self, path: Path):
         code, top = run(["git", "rev-parse", "--show-toplevel"], path)
         if code:
-            raise SystemExit(f"{path} is not a git repository")
+            raise NotARepo(f"{path} is not a git repository")
         self.root = Path(top.strip())
         listed = run(["git", "ls-files", "-z"], self.root)[1].split("\0")
         self.files = [f for f in listed if f and (self.root / f).is_file()]
@@ -51,7 +55,7 @@ class Repo:
         self.ci = "\n".join(
             re.sub(r"(^|\s)#.*", "", line)
             for body in self.workflows.values()
-            for line in body.splitlines()
+            for line in re.sub(r"\\\n\s*", " ", body).splitlines()
         )
 
     def text(self, name: str) -> str:
@@ -107,7 +111,8 @@ def python_rows(repo: Repo) -> Iterator[Row]:
             yield "GAP", "python-on-uv", f"{name} has no requires-python"
     if re.search(r"\bpip3? install\b", repo.ci):
         yield "GAP", "python-on-uv", "CI uses pip install"
-    if re.search(r"\buv sync\b(?!.*--(locked|frozen))", repo.ci):
+    pinned = re.search(r"\bUV_(LOCKED|FROZEN)\b", repo.ci)
+    if not pinned and re.search(r"\buv sync\b(?!.*--(locked|frozen))", repo.ci):
         yield (
             "GAP",
             "ci-uses-lockfile",
@@ -125,9 +130,8 @@ def python_rows(repo: Repo) -> Iterator[Row]:
         ("types-are-checked", "ty", bool(re.search(r"\bty\b", settings)), r"\bty check\b"),
     ):
         # Hooks count as CI when a workflow runs all of them.
-        hooked = tool in repo.text(".pre-commit-config.yaml") and re.search(
-            r"prek|pre-commit", repo.ci
-        )
+        hooks = repo.text(".pre-commit-config.yaml")
+        hooked = re.search(rf"\b{tool}\b", hooks) and re.search(r"prek|pre-commit", repo.ci)
         in_ci = bool(re.search(command, repo.ci) or hooked)
         if present and in_ci:
             yield "OK", rule, f"{tool} is configured and runs in CI"
@@ -162,13 +166,27 @@ def workflow_rows(repo: Repo) -> Iterator[Row]:
         "actions-are-locked",
         "actions.lock is present" if locked else "no actions.lock",
     )
-    untimed = [
-        f.rsplit("/", 1)[1]
-        for f, body in repo.workflows.items()
-        if "runs-on:" in body and "timeout-minutes" not in body
-    ]
+    tokens = sorted(
+        set(re.findall(r"secrets\.(\w*(?:PYPI|TWINE|UV_PUBLISH|NPM_TOKEN|NODE_AUTH)\w*)", repo.ci))
+    )
+    if tokens:
+        detail = f"a workflow uses {', '.join(tokens)}; trusted publishing needs no token"
+        yield "ASK", "publishes-without-tokens", detail
+    untimed = []
+    for f, body in repo.workflows.items():
+        try:
+            jobs = (yaml.safe_load(body) or {}).get("jobs") or {}
+        except (yaml.YAMLError, AttributeError):
+            continue  # actionlint and zizmor report broken workflows
+        untimed += [
+            f"{f.rsplit('/', 1)[1]}: {name}"
+            for name, job in jobs.items()
+            if "runs-on" in job and "timeout-minutes" not in job
+        ]
     if untimed:
-        yield "ASK", "jobs-have-time-limits", f"no timeout-minutes in {', '.join(untimed[:5])}"
+        more = f" and {len(untimed) - 5} more" if len(untimed) > 5 else ""
+        detail = f"no timeout-minutes for {', '.join(untimed[:5])}{more}"
+        yield "ASK", "jobs-have-time-limits", detail
     for rule, label, pattern in (
         ("workflows-are-linted", "zizmor", r"zizmor"),
         ("actions-are-locked", "actions.lock", r"verify-actions-lock|actions-lock --verify"),
@@ -435,8 +453,25 @@ def github_rows(repo: Repo) -> Iterator[Row]:
         )
 
 
+def read_skips(repo: Repo, known: set[str]) -> tuple[dict[str, str], list[Row]]:
+    """The rules this repo opts out of, and what is wrong with its list."""
+    name = ".optimize-repo.toml"
+    try:
+        skips = tomllib.loads(repo.text(name)).get("skip", {})
+    except tomllib.TOMLDecodeError as error:
+        return {}, [("GAP", "", f"{name} doesn't parse, so nothing is skipped: {error}")]
+    if not isinstance(skips, dict):
+        return {}, [("GAP", "", f"{name}: skip must be a table of rule = reason")]
+    unknown = sorted(set(skips) - known)
+    problems = [("GAP", "", f"{name} skips a rule that doesn't exist: {rule}") for rule in unknown]
+    return {rule: str(reason) for rule, reason in skips.items() if rule in known}, problems
+
+
 def audit(path: Path, github: bool) -> str:
-    repo = Repo(path)
+    try:
+        repo = Repo(path)
+    except NotARepo as error:
+        return f"# {path}\n\n{error}"
     sections = [
         python_rows,
         node_rows,
@@ -450,11 +485,10 @@ def audit(path: Path, github: bool) -> str:
         sections.append(github_rows)
     rows = [row for section in sections for row in section(repo)]
     known = {rule["id"] for rule in tomllib.loads(RULES.read_text())["rule"]}
-    # A repo may opt out of a rule, with a reason.
-    skips = tomllib.loads(repo.text(".optimize-repo.toml")).get("skip", {})
-    unknown = ({rule for _, rule, _ in rows if rule} | set(skips)) - known
-    if unknown:
-        raise SystemExit(f"{repo.root.name}: not in rules.toml: {', '.join(sorted(unknown))}")
+    if missing := {rule for _, rule, _ in rows if rule} - known:
+        raise SystemExit(f"bug: not in rules.toml: {', '.join(sorted(missing))}")
+    skips, problems = read_skips(repo, known)
+    rows += problems
     rows = [row for row in rows if row[1] not in skips]
     rows += [("SKIP", rule, reason) for rule, reason in skips.items()]
     order = {"GAP": 0, "ASK": 1, "INFO": 2, "SKIP": 3, "OK": 4}

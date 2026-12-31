@@ -44,6 +44,8 @@ def main() -> None:
     parser.add_argument("--seconds", type=float, default=60)
     parser.add_argument("command", nargs="+")
     args = parser.parse_args()
+    if args.runs < 1:
+        parser.error("--runs must be at least 1")
 
     sides = {"before": args.before, "after": args.after}
     began = time.monotonic()
