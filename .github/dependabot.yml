@@ -30,3 +30,17 @@ updates:
       github-actions:
         patterns: ['*']
         update-types: [major, minor]
+  # Only the release tooling; the skills have no npm dependencies of their own.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm-patch:
+        patterns: ['*']
+        update-types: [patch]
+      npm:
+        patterns: ['*']
+        update-types: [major, minor]

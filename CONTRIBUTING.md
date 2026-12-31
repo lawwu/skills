@@ -52,11 +52,22 @@ All changes go through the PR flow, but formal review is optional.
 
 ## Versioning
 
-`plugin.json` deliberately has no `version` field. Without one, Claude Code treats each
-commit on `main` as a new version, so `claude plugin update lawwu-skills@lawwu-skills`
-picks up every merge. A fixed version makes that command report "already at the latest
-version" until the number is bumped. The `plugin-release` workflow only cuts a tag and
-GitHub release when a `version` is present, so it is dormant.
+[Changesets](https://changesets.dev) keeps the version and `CHANGELOG.md`, as in
+[mattpocock/skills](https://github.com/mattpocock/skills).
+
+1. A pull request that changes the plugin adds a changeset: run `npx changeset` (after `npm ci`),
+   choose patch, minor or major, and describe the change for people who use the skills. CI fails
+   without one. Use `npx changeset --empty` for a change that needs no release.
+   - **patch:** a fix or better wording
+   - **minor:** a new skill, or a skill that does more
+   - **major:** a skill removed or renamed
+2. After a merge, the `Release` workflow opens or updates a pull request named "Release a new
+   version", which collects the waiting changesets. Its checks start when you select **Approve
+   workflows to run**.
+3. Merging that pull request tags the version and publishes a GitHub release.
+
+`claude plugin update` only delivers released versions, so **merged changes reach installed copies
+when the release pull request is merged**, not before. Never edit the version by hand.
 
 ## GitHub Actions
 
@@ -90,11 +101,13 @@ the `actions` workflow checks the lockfile and lints the workflows on every pull
 
 3. Update `README.md` to add the skill to the Available Skills table in alphabetical order
 
-4. Add the skill to `.claude/settings.json`:
+4. If the repo has a `.claude/settings.json`, add the skill to it:
 
    ```json
    "Skill(lawwu-skills:skill-name)"
    ```
+
+5. Add a changeset (see [Versioning](#versioning))
 
 ## Skill Template
 

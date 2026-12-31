@@ -16,7 +16,8 @@ ALWAYS use `/skill-creator` — it handles requirements, writing, registration, 
 ### Registration Checklist
 1. Create `plugins/lawwu-skills/skills/<skill-name>/SKILL.md`
 2. Add to `README.md` Available Skills table (alphabetical by canonical skill name; exclude aliases/symlinks)
-3. Add to `.claude/settings.json`: `Skill(lawwu-skills:<skill-name>)`
+3. If the repo has a `.claude/settings.json`, add to it: `Skill(lawwu-skills:<skill-name>)`
+4. Add a changeset, for a new or changed skill: `npx changeset`, or write `.changeset/<name>.md` as described in `CONTRIBUTING.md`
 
 ## Key Conventions
 - Frontmatter `---` must be the **first line** of SKILL.md — no comments before it
