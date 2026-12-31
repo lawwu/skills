@@ -244,7 +244,7 @@ fix = "references/performance.md#the-loop"
 
 [[rule]]
 id = "cheapest-fix-first"
-says = "Try removing, reusing, reducing or delaying the work before making it parallel or faster. Work that isn't done costs nothing."
+says = "Try removing, reducing, delaying or reusing the work before making it parallel or faster. Work that isn't done costs nothing."
 applies = ["performance"]
 judged_by = "agent"
 fix = "references/performance.md#the-loop"

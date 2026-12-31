@@ -84,6 +84,9 @@ python-platform = "linux"   # where it runs, so a Mac and CI agree
 ```
 
 - Run it in the project's environment (`uv run ty check`) so that it can see the dependencies.
+- Run it once on the newest Python too: `uv run --isolated --locked --python 3.15 ty check
+  --python-version 3.15`. Packages such as numpy ship different versions, and so different types,
+  for each Python.
 - Most early findings are missing stubs, `None` that isn't handled, and wrong annotations. The
   second kind is often a real bug.
 - Dozens of findings often share one cause. `spec_from_file_location` returns an optional, for
@@ -162,11 +165,13 @@ jobs:
   lockfile:
     name: Actions lock
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: lawwu/actions/verify-actions-lock@verify-actions-lock/v1.0.0
   zizmor:
     name: zizmor
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: lawwu/actions/zizmor@zizmor/v1.0.0
 ```
@@ -226,11 +231,13 @@ repos:
       - id: detect-private-key
       - id: end-of-file-fixer
       - id: trailing-whitespace
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.8
+  - repo: local
     hooks:
       - id: ruff-check
-        args: [--fix]
+        name: ruff check
+        entry: uv run --locked ruff check --fix
+        language: system
+        types_or: [python, pyi]
   - repo: https://github.com/rhysd/actionlint
     rev: v1.7.12
     hooks:
@@ -241,8 +248,11 @@ repos:
   hooks rewrite files. Put the first run over all files in a commit of its own.
 - Keep hooks to a few seconds. ty and tests belong in CI.
 - For repos that are mostly writing, consider markdownlint and codespell.
-- Run the hooks in CI with `j178/prek-action`, since a local hook can be skipped.
-- Keep the ruff version here the same as in `uv.lock`, or the two will disagree.
+- The local ruff hook uses the version in `uv.lock`. With `ruff-pre-commit`, the version is
+  written in two places, and an update to one leaves them disagreeing.
+- Run the hooks in CI with `j178/prek-action`, since a local hook can be skipped. Set its
+  `prek-version`, or it installs whatever is newest that day. The job needs uv and `uv sync
+  --locked` first. It adds an action, so run `gh actions-lock` again afterwards.
 
 ## Other file types
 
@@ -262,7 +272,7 @@ fixing, leave it out: a check that only produces ignores costs more than it catc
 | SQL | Run it: migrations against an empty database, `sqlmesh test`, `dbt parse`, or `bq query --dry_run` | Catches missing columns, which linters can't. Use the right sqlfluff dialect if the team wants a linter, without its layout rules |
 | Postgres migrations on large live tables | `npx squawk-cli` | Warns about locks, such as an index built without `CONCURRENTLY`. Mostly noise for small tables |
 | Data files | Parse every JSON, JSONL and CSV; check them against a schema if there is one; `PRAGMA quick_check` for SQLite | Worth a CI check only if data is edited by hand or by a job |
-| Python dependencies | `uv run --with deptry deptry .` | Finds undeclared and unused packages. Run it in the synced environment, or it reports declared ones such as `yaml` from pyyaml. Exclude examples |
+| Python dependencies | `uv run --with deptry deptry .` | Finds undeclared and unused packages. Run it in the synced environment, or it reports declared ones such as `yaml` from pyyaml. Exclude examples. If it calls the repo's own package undeclared, add `--known-first-party <package>` |
 | `SKILL.md`, agents, commands | `lawwu/actions/validate-frontmatter` | For repos that publish a plugin |
 
 oxfmt, from the same project as oxlint, is a fast formatter that works like Prettier. It is in
@@ -284,8 +294,8 @@ Dependabot alerts are on, since they cover the same advisories.
   what must never be touched, the reasons behind odd choices, and traps. It is read on every
   task, so leave out what one look at a config file or `--help` would show; copies go stale.
   Check every command by running it.
-- **Repeated mistakes:** `git log -i --grep='revert\|fix' --oneline` and the review comments
-  (`gh api repos/<owner>/<repo>/pulls/comments`) show what keeps going wrong. For a mistake made
+- **Repeated mistakes:** `git log -E -i --grep='^(revert|fix)' --oneline` and the review comments
+  (`gh api --paginate repos/<owner>/<repo>/pulls/comments`) show what keeps going wrong. For a mistake made
   twice, use the strongest fix that is cheap: a design that rules it out, then a type, then a
   lint rule or test. Write it in `AGENTS.md` only if it needs judgment. Show that the new check
   fails on the old mistake. If nothing has repeated, add nothing.
@@ -300,6 +310,8 @@ Dependabot alerts are on, since they cover the same advisories.
   - If people or CI use an older version, keep a `CLAUDE.md` with only `@AGENTS.md` for now.
 - **README:** what it is, how to install it, how to run it.
 - **`.gitignore`:** `.env`, `.env.*` with an exception for `.env.example`, `.venv/`, caches.
+  Hooks that protect secrets may block a command that mentions `.env`, even this harmless one.
+  Don't work around it: give the user the lines to add.
 - **License:** the owner's choice. Ask.
 
 ## GitHub settings

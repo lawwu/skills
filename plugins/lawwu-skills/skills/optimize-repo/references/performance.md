@@ -38,25 +38,28 @@ it against specific checks, and **report** ranked opportunities with an estimate
    goal is met:
 
    1. Don't do the work: nothing uses the result.
-   2. Do it once and reuse the result.
-   3. Do it less often, or on less data.
-   4. Do it later, only when it's needed.
+   2. Do it less often, or on less data.
+   3. Do it later, only when it's needed.
+   4. Do it once and reuse the result. If it can go stale, see "A cache instead of a fix" in
+      [False wins](#false-wins).
    5. Do it in the background, when nobody is waiting.
    6. Do it in parallel.
    7. Make the work itself cheaper.
 
-   One commit each, the same measurement after each. Keep a change only
-   if the tests pass and the gain is real: clearly larger than the spread between runs, or
-   faster in nearly every before/after pair. Revert the rest.
+   One commit each, the same measurement after each. Keep a change only if the tests pass and
+   the gain is real: clearly larger than the spread between runs, or faster in nearly every
+   before/after pair. Revert the rest.
 
-   Log every attempt, kept or not, in a file outside the repo: the idea, the change, before,
-   after, test result, verdict. Read it before the next attempt, and put the failures in the
-   report: "tried, no gain" saves the next person the time.
+   Log every attempt, kept or not, in a file outside the repo: the idea, the change, before, after,
+   test result, verdict. Write each row before starting the next attempt, while the numbers are
+   at hand. Put the failures in the report: "tried, no gain" saves the next person the time.
 6. **Profile again.** The next cost was hidden behind the first. Keep going until the goal is
    met or what is left isn't worth its trade-offs. Slow imports are easy to miss: check
    `python -X importtime` once the main work is fast.
-7. **Report.** Before and after medians with the spread, the command to reproduce them, what
-   it costs in memory, complexity or freshness, and what was tried and dropped.
+7. **Report.** First answer the questions in [Explain the number](#explain-the-number) and check
+   [False wins](#false-wins). Then give before and after medians with the spread, the command to
+   reproduce them, what it costs in memory, complexity or freshness, and what was tried and
+   dropped.
 
 If the user already said to go ahead and fix things, choose the top items yourself at step 4
 and say which. Stop when the goal is met.
@@ -73,7 +76,11 @@ uv run <skill-dir>/scripts/compare_runs.py <scratch>/before . --runs 7 -- <comma
 It alternates the two versions, and prints medians, ranges, CPU time, how many pairs improved
 and the machine's load. On a busy machine, trust CPU time over elapsed time. Set up each
 checkout's own environment first, and confirm that each runs its own code: for Python, print the
-module's `__file__`.
+module's `__file__`. If `PYTHONDONTWRITEBYTECODE` is set in your shell, unset it for the
+timings: Python then compiles every module on each run, which makes startup look slow.
+
+It stops after `--seconds` (60 by default) even if runs are left. For a slow command, set it to
+at least 2 × runs × the time one run takes, plus the warm-up of each side.
 
 Run timings alone. Start nothing else until they end, and run long ones as a single background
 job, so a tool's time limit doesn't leave one running under the next. If the machine is busy,
@@ -189,8 +196,7 @@ Before reporting a number, answer these from a run, not from reading the code:
 - **Was each side set up as in production?** Release build, real settings, the same versions and
   data. Otherwise it compares settings, not code.
 - **Did the work happen?** Have the benchmark print how much it did (rows, requests, files) and
-  how many errors it hit. Failing fast looks like a speedup.
-- **Is it possible?** Removing a step that takes 10% of the time can't save more than 10%.
+  how many errors it hit.
 
 ## False wins
 
