@@ -1,12 +1,15 @@
 ---
 name: optimize-repo
-description: Optimize a repository in two ways. Setup - audit its tooling and GitHub settings, then fix the gaps - uv, ruff, ty, tests in CI, zizmor and actions.lock, Dependabot with a cooldown, prek hooks and AGENTS.md. Performance - measure first with Lighthouse, a profiler or a benchmark, rank the possible speedups with their trade-offs, fix the chosen ones and prove each with a before/after measurement. Use whenever someone wants to optimize, modernize, standardize, harden, clean up or audit a repo, add linting, type checking, CI or Dependabot, move from pip, poetry, black, flake8 or mypy to uv, ruff and ty, bring a repo up to the standard of their others, or make an app, site, API, script, test suite or CI faster, even if they name only one of these tools. For only locking GitHub Actions, use lock-github-actions.
+description: Optimize a repository in two ways. Setup - audit its tooling and GitHub settings, then fix the gaps - uv, ruff, ty, tests in CI, zizmor and actions.lock, Dependabot with a cooldown, prek hooks, AGENTS.md and GitHub settings. Performance - measure first with Lighthouse, a profiler or a benchmark, rank the possible speedups with their trade-offs, fix the chosen ones and prove each with a before/after measurement. Use whenever someone wants to optimize, modernize, standardize, harden, clean up or audit a repo, add linting, type checking, CI or Dependabot, move from pip, poetry, black, flake8 or mypy to uv, ruff and ty, bring a repo up to the standard of their others, or make an app, site, API, script, test suite or CI faster, even if they name only one of these tools. For only locking GitHub Actions, use lock-github-actions.
 ---
 
 <!--
 The performance section is informed by Lighthouse (https://github.com/GoogleChrome/lighthouse)
 and Brendan Gregg's "Performance Prompts"
-(https://www.brendangregg.com/blog/2026-12-29/performance-prompts.html).
+(https://www.brendangregg.com/blog/2026-12-29/performance-prompts.html). The order for trying
+fixes, the questions about a number, the attempt log and proving that checks fail are adapted
+from pstack (https://github.com/cursor/plugins/tree/main/pstack), and the advice on short
+AGENTS.md files from https://github.com/mattpocock/skills.
 -->
 
 # Optimize a repo
@@ -53,7 +56,8 @@ uv run <skill-dir>/scripts/audit_repo.py <repo> [<repo> ...]
 ```
 
 It only reads, takes several repos at once, and prints one table for each: `GAP` (usually worth
-fixing), `ASK` (depends on the repo), `INFO`, `SKIP` and `OK`. `--no-github` skips the GitHub settings.
+fixing), `ASK` (depends on the repo), `INFO`, `SKIP` and `OK`. `--no-github` skips the GitHub
+settings.
 
 It matches text, so check a finding against the files before acting on it. Then read what it
 can't judge: `AGENTS.md`, the README's development section, each workflow, and how the code is
@@ -89,8 +93,10 @@ The commands, configs and traps for each item are in
 6. **Dependabot**: every ecosystem in the repo, weekly, with a 7-day cooldown, and patches
    grouped apart from minor and major updates.
 7. **Hooks**: prek with a small set of fast checks, including `detect-private-key`.
-8. **Docs**: one `AGENTS.md` with the commands an agent needs, and no `CLAUDE.md`. `.env`
-   ignored, and a license if the repo is public.
+8. **Docs**: one short `AGENTS.md` with what an agent can't easily look up, and no `CLAUDE.md`.
+   `.env` ignored, and a license if the repo is public.
+9. **Repeated mistakes**: look for them in reverts, fix-up commits and review comments. One that
+   has happened twice deserves a check that would have caught it.
 
 Two rules keep this from doing harm:
 
@@ -108,7 +114,13 @@ history needs their approval.
 
 Run every command CI will run, from a clean install, and read the output. Run the app or its
 main command too: a dependency migration can pass the tests and still break startup. Then rerun
-the audit. Report what still fails and whether it failed before you started.
+the audit.
+
+Prove that each check you added can fail. In a scratch copy, break one thing on purpose (an
+unused import, a wrong type, a failing test, a stale lockfile), run the same command CI runs and
+see it fail. A check that passes whatever you do is worse than none, because people trust it.
+
+Report what still fails and whether it failed before you started.
 
 ## 5. Pull request
 

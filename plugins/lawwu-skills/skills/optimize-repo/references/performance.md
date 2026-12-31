@@ -1,8 +1,8 @@
 # Performance
 
 Contents: [The loop](#the-loop) · [Comparing two versions](#comparing-two-versions) · [What to
-measure with](#what-to-measure-with) · [Web pages](#web-pages) · [Prompts](#prompts) · [False
-wins](#false-wins) · [Keeping it fast](#keeping-it-fast)
+measure with](#what-to-measure-with) · [Web pages](#web-pages) · [Prompts](#prompts) · [Explain
+the number](#explain-the-number) · [False wins](#false-wins) · [Keeping it fast](#keeping-it-fast)
 
 Reading code and guessing at what's slow mostly finds things that don't matter. Lighthouse's
 design is the model here, for any kind of repo: **gather** evidence from a real run, **audit**
@@ -34,10 +34,24 @@ it against specific checks, and **report** ranked opportunities with an estimate
    progress or already fixed. Then search the docs, comments and `git log` for why the slow code
    is that way. Some slowness is deliberate, such as a repeated run that checks reproducibility,
    and a documented choice wins. List fewer than 10 if fewer are real.
-5. **Fix one at a time.** One commit each, the same measurement after each. Keep a change only
+5. **Fix one at a time.** For each item, try the kinds of fix in this order and stop when the
+   goal is met:
+
+   1. Don't do the work: nothing uses the result.
+   2. Do it once and reuse the result.
+   3. Do it less often, or on less data.
+   4. Do it later, only when it's needed.
+   5. Do it in the background, when nobody is waiting.
+   6. Do it in parallel.
+   7. Make the work itself cheaper.
+
+   One commit each, the same measurement after each. Keep a change only
    if the tests pass and the gain is real: clearly larger than the spread between runs, or
-   faster in nearly every before/after pair. Revert the rest and report them: "tried, no gain"
-   saves the next person the time.
+   faster in nearly every before/after pair. Revert the rest.
+
+   Log every attempt, kept or not, in a file outside the repo: the idea, the change, before,
+   after, test result, verdict. Read it before the next attempt, and put the failures in the
+   report: "tried, no gain" saves the next person the time.
 6. **Profile again.** The next cost was hidden behind the first. Keep going until the goal is
    met or what is left isn't worth its trade-offs. Slow imports are easy to miss: check
    `python -X importtime` once the main work is fast.
@@ -57,8 +71,9 @@ uv run <skill-dir>/scripts/compare_runs.py <scratch>/before . --runs 7 -- <comma
 ```
 
 It alternates the two versions, and prints medians, ranges, CPU time, how many pairs improved
-and the machine's load. On a busy machine, trust CPU time over elapsed time. Set up each checkout's own environment first, and confirm that each
-runs its own code: for Python, print the module's `__file__`.
+and the machine's load. On a busy machine, trust CPU time over elapsed time. Set up each
+checkout's own environment first, and confirm that each runs its own code: for Python, print the
+module's `__file__`.
 
 Run timings alone. Start nothing else until they end, and run long ones as a single background
 job, so a tool's time limit doesn't leave one running under the next. If the machine is busy,
@@ -87,6 +102,16 @@ command to run instead of using `sudo`.
 
 Never load-test or profile production, or run a query that costs money, without approval. Use a
 local copy, with data of a realistic size and no private data committed.
+
+Causes that come up often in code, to check against the profile:
+
+- A search through a list inside a loop (`x in list`, `list.index(x)`). Use a set or dict.
+- One database query or request per row. Fetch them together.
+- An array or data frame that grows inside a loop, which copies it each time. Collect the
+  pieces in a list and build it once.
+- A blocking call in async code (`requests`, `time.sleep`, heavy computing), which holds up
+  every other request.
+- Slow imports at startup that most runs don't need.
 
 ## Web pages
 
@@ -154,6 +179,18 @@ For handing a piece to a subagent, or for the user to reuse. Fill in the bracket
 
 Give the "challenge" prompt to a fresh subagent with only the diff, the numbers and the
 command. An agent that made the change tends to agree with itself.
+
+## Explain the number
+
+Before reporting a number, answer these from a run, not from reading the code:
+
+- **What limits it now?** Name what stops it from being twice as fast: one core, the disk, a
+  query, a lock. If you can't, call the result inconclusive.
+- **Was each side set up as in production?** Release build, real settings, the same versions and
+  data. Otherwise it compares settings, not code.
+- **Did the work happen?** Have the benchmark print how much it did (rows, requests, files) and
+  how many errors it hit. Failing fast looks like a speedup.
+- **Is it possible?** Removing a step that takes 10% of the time can't save more than 10%.
 
 ## False wins
 

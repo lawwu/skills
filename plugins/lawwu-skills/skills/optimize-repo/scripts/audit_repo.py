@@ -175,13 +175,15 @@ def workflow_rows(repo: Repo) -> Iterator[Row]:
     untimed = []
     for f, body in repo.workflows.items():
         try:
-            jobs = (yaml.safe_load(body) or {}).get("jobs") or {}
-        except (yaml.YAMLError, AttributeError):
+            jobs = yaml.safe_load(body)["jobs"]
+        except (yaml.YAMLError, KeyError, TypeError):
             continue  # actionlint and zizmor report broken workflows
+        if not isinstance(jobs, dict):
+            continue
         untimed += [
             f"{f.rsplit('/', 1)[1]}: {name}"
             for name, job in jobs.items()
-            if "runs-on" in job and "timeout-minutes" not in job
+            if isinstance(job, dict) and "runs-on" in job and "timeout-minutes" not in job
         ]
     if untimed:
         more = f" and {len(untimed) - 5} more" if len(untimed) > 5 else ""

@@ -62,7 +62,8 @@ line-length = 100   # keep the repo's existing length
 ```
 
 - Start from ruff's default rules. If the repo used flake8, isort or others, add the rule
-  families that match, so nothing is lost. `UP` and `B` are good next steps.
+  families that match, so nothing is lost. `UP` and `B` are good next steps, and
+  `ASYNC` for async code: it finds blocking calls.
 - Let ruff read the Python version from `requires-python` instead of setting `target-version`.
 - Give each ignore a comment with the reason. Prefer per-file ignores to global ones.
 - Use `ruff check --fix`, review the diff, and use `--unsafe-fixes` only on code with tests.
@@ -279,8 +280,15 @@ Dependabot alerts are on, since they cover the same advisories.
 
 ## Docs
 
-- **`AGENTS.md`:** the setup, test, lint and run commands, what must never be touched, and
-  anything surprising. Keep it short, and check every command by running it.
+- **`AGENTS.md`:** what an agent can't easily find by looking: the few commands to start with,
+  what must never be touched, the reasons behind odd choices, and traps. It is read on every
+  task, so leave out what one look at a config file or `--help` would show; copies go stale.
+  Check every command by running it.
+- **Repeated mistakes:** `git log -i --grep='revert\|fix' --oneline` and the review comments
+  (`gh api repos/<owner>/<repo>/pulls/comments`) show what keeps going wrong. For a mistake made
+  twice, use the strongest fix that is cheap: a design that rules it out, then a type, then a
+  lint rule or test. Write it in `AGENTS.md` only if it needs judgment. Show that the new check
+  fails on the old mistake. If nothing has repeated, add nothing.
 - **`CLAUDE.md`:** remove it. Claude Code reads `AGENTS.md` itself from version 2.1.277 (2.1.281
   with Bedrock or telemetry off). If there's no `AGENTS.md`, `git mv` it. If there are both,
   merge what differs into `AGENTS.md`, show the user any conflicts, then delete it. `@file`

@@ -94,7 +94,7 @@ fix = "references/setup.md#github-settings"
 [[rule]]
 id = "publishes-without-tokens"
 says = "Packages are published to PyPI or npm with trusted publishing. A stored token can be stolen and used from anywhere."
-applies = ["packages"]
+applies = ["libraries"]
 judged_by = "script"
 fix = "references/setup.md#workflow-security"
 
@@ -199,6 +199,20 @@ judged_by = "agent"
 fix = "SKILL.md#3-fix-in-this-order"
 
 [[rule]]
+id = "checks-can-fail"
+says = "Break something on purpose and see each new check fail. One that always passes gives false confidence."
+applies = ["all"]
+judged_by = "agent"
+fix = "SKILL.md#4-verify"
+
+[[rule]]
+id = "repeated-mistakes-get-checks"
+says = "A mistake that has happened twice gets a type, lint rule or test that catches it. Written advice is easy to miss."
+applies = ["all"]
+judged_by = "agent"
+fix = "references/setup.md#docs"
+
+[[rule]]
 id = "cleanup-keeps-behavior"
 says = "Tooling changes don't change what the code does. A real bug found on the way gets its own commit."
 applies = ["all"]
@@ -227,6 +241,27 @@ says = "Make and measure one change per commit, so each gain and each regression
 applies = ["performance"]
 judged_by = "agent"
 fix = "references/performance.md#the-loop"
+
+[[rule]]
+id = "cheapest-fix-first"
+says = "Try removing, reusing, reducing or delaying the work before making it parallel or faster. Work that isn't done costs nothing."
+applies = ["performance"]
+judged_by = "agent"
+fix = "references/performance.md#the-loop"
+
+[[rule]]
+id = "attempts-are-logged"
+says = "Record every attempt, including the ones that didn't help, so nobody repeats a dead end."
+applies = ["performance"]
+judged_by = "agent"
+fix = "references/performance.md#the-loop"
+
+[[rule]]
+id = "number-is-explained"
+says = "Say what limits the speed now, and confirm the work was done without errors. An unexplained number may measure something else."
+applies = ["performance"]
+judged_by = "agent"
+fix = "references/performance.md#explain-the-number"
 
 [[rule]]
 id = "gain-beats-noise"
