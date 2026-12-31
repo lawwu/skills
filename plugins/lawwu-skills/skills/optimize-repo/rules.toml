@@ -1,0 +1,243 @@
+# The rules optimize-repo checks, one idea each. audit_repo.py names the rule behind every finding.
+#
+# id         stable name; refer to a rule by this. Renaming one breaks repos that skip it.
+# says       what to do, and why
+# applies    "all", or the kinds of repo it is for
+# judged_by  "script": audit_repo.py checks it. "agent": it needs reading or judgment.
+# fix        where the instructions are
+#
+# A repo opts out of a rule in .optimize-repo.toml at its root, with a reason:
+#   [skip]
+#   types-are-checked = "one-off analysis, not maintained"
+#
+# A new rule should catch a real problem no other rule catches. Widen an existing one first.
+
+# Setup
+
+[[rule]]
+id = "python-on-uv"
+says = "Python projects use pyproject.toml and uv, with requires-python set. One tool then installs the same thing on every machine."
+applies = ["python"]
+judged_by = "script"
+fix = "references/setup.md#uv"
+
+[[rule]]
+id = "lockfile-committed"
+says = "Commit a lockfile for every package manager, so today's install can be repeated."
+applies = ["python", "node"]
+judged_by = "script"
+fix = "references/setup.md#uv"
+
+[[rule]]
+id = "ci-uses-lockfile"
+says = "CI installs exactly what the lockfile says and fails if it is stale. Otherwise it tests versions nobody committed."
+applies = ["python", "node"]
+judged_by = "script"
+fix = "references/setup.md#ci"
+
+[[rule]]
+id = "code-is-linted"
+says = "One linter runs in CI: ruff for Python, oxlint or the existing one for JavaScript."
+applies = ["python", "node"]
+judged_by = "script"
+fix = "references/setup.md#ruff"
+
+[[rule]]
+id = "types-are-checked"
+says = "A type checker runs in CI: ty for Python, tsc for TypeScript. Bundlers and Python itself ignore wrong types."
+applies = ["python", "typescript"]
+judged_by = "script"
+fix = "references/setup.md#ty"
+
+[[rule]]
+id = "tests-run-in-ci"
+says = "Tests exist and run on every pull request."
+applies = ["code"]
+judged_by = "script"
+fix = "references/setup.md#ci"
+
+[[rule]]
+id = "oldest-version-tested"
+says = "CI runs the oldest version the project claims to support, and the newest. Local machines rarely have the oldest."
+applies = ["libraries"]
+judged_by = "agent"
+fix = "references/setup.md#ci"
+
+[[rule]]
+id = "jobs-have-time-limits"
+says = "CI jobs set timeout-minutes, and new pushes cancel older pull request runs. A stuck job otherwise runs for 6 hours."
+applies = ["workflows"]
+judged_by = "script"
+fix = "references/setup.md#ci"
+
+[[rule]]
+id = "actions-are-locked"
+says = "actions.lock pins every action to a commit and CI verifies it, so a moved tag can't change what runs."
+applies = ["workflows"]
+judged_by = "script"
+fix = "references/setup.md#workflow-security"
+
+[[rule]]
+id = "workflows-are-linted"
+says = "zizmor checks the workflows in CI for broad permissions, leaked credentials and injection."
+applies = ["workflows"]
+judged_by = "script"
+fix = "references/setup.md#workflow-security"
+
+[[rule]]
+id = "tokens-are-read-only"
+says = "Workflow tokens can only read by default. A job that writes asks for that permission itself."
+applies = ["workflows"]
+judged_by = "script"
+fix = "references/setup.md#github-settings"
+
+[[rule]]
+id = "every-ecosystem-updated"
+says = "One updater, Dependabot or Renovate, covers every ecosystem in the repo and groups its pull requests."
+applies = ["all"]
+judged_by = "script"
+fix = "references/setup.md#dependabot"
+
+[[rule]]
+id = "updates-wait-a-week"
+says = "New releases wait 7 days before they are proposed. Hijacked ones are usually pulled by then."
+applies = ["all"]
+judged_by = "script"
+fix = "references/setup.md#dependabot"
+
+[[rule]]
+id = "nothing-merges-untested"
+says = "Updates merge themselves only if a workflow tests pull requests."
+applies = ["workflows"]
+judged_by = "script"
+fix = "references/setup.md#dependabot"
+
+[[rule]]
+id = "hooks-catch-secrets"
+says = "Fast commit hooks run locally, including one that stops private keys. A pushed secret has to be revoked."
+applies = ["all"]
+judged_by = "script"
+fix = "references/setup.md#hooks"
+
+[[rule]]
+id = "special-files-checked"
+says = "Dockerfiles, shell scripts, Compose files, Wrangler configs and published skills have a check that fits them, if a trial run found something worth fixing."
+applies = ["docker", "shell", "compose", "wrangler", "skills"]
+judged_by = "script"
+fix = "references/setup.md#other-file-types"
+
+[[rule]]
+id = "env-files-stay-out"
+says = "Git ignores env files, and none are committed."
+applies = ["all"]
+judged_by = "script"
+fix = "references/setup.md#docs"
+
+[[rule]]
+id = "large-files-stay-out"
+says = "Large or often-changing data lives outside git, or in a compact format. Every version stays in history."
+applies = ["all"]
+judged_by = "script"
+fix = "references/setup.md#other-file-types"
+
+[[rule]]
+id = "one-instructions-file"
+says = "AGENTS.md holds the instructions for agents, with no CLAUDE.md beside it: that would stop Claude Code from reading AGENTS.md."
+applies = ["all"]
+judged_by = "script"
+fix = "references/setup.md#docs"
+
+[[rule]]
+id = "repo-explains-itself"
+says = "The repo has a README and a description, and a license if it is public."
+applies = ["all"]
+judged_by = "script"
+fix = "references/setup.md#docs"
+
+[[rule]]
+id = "documented-commands-work"
+says = "Every install, run and test command in the docs works as written. Version numbers in install lines go stale first."
+applies = ["all"]
+judged_by = "agent"
+fix = "references/setup.md#docs"
+
+[[rule]]
+id = "security-alerts-on"
+says = "Dependabot alerts and security updates are on, and so are secret scanning and push protection where they are free."
+applies = ["github"]
+judged_by = "script"
+fix = "references/setup.md#github-settings"
+
+[[rule]]
+id = "main-is-protected"
+says = "The default branch requires its checks to pass, and refuses force pushes and deletion."
+applies = ["github"]
+judged_by = "script"
+fix = "references/setup.md#github-settings"
+
+[[rule]]
+id = "merged-branches-deleted"
+says = "GitHub deletes a branch once it is merged."
+applies = ["github"]
+judged_by = "script"
+fix = "references/setup.md#github-settings"
+
+# How the work is done
+
+[[rule]]
+id = "fix-findings-dont-hide-them"
+says = "Fix a finding or give the reason beside the ignore. No blanket ignores, no `|| true`, no deleted tests."
+applies = ["all"]
+judged_by = "agent"
+fix = "SKILL.md#3-fix-in-this-order"
+
+[[rule]]
+id = "cleanup-keeps-behavior"
+says = "Tooling changes don't change what the code does. A real bug found on the way gets its own commit."
+applies = ["all"]
+judged_by = "agent"
+fix = "SKILL.md#3-fix-in-this-order"
+
+# Performance
+
+[[rule]]
+id = "measure-before-changing"
+says = "Take a baseline and a profile on a realistic workload before changing code. Guesses usually pick the wrong thing."
+applies = ["performance"]
+judged_by = "agent"
+fix = "references/performance.md#the-loop"
+
+[[rule]]
+id = "respect-deliberate-slowness"
+says = "Look in the docs, comments and git log for why the slow code is that way before removing it."
+applies = ["performance"]
+judged_by = "agent"
+fix = "references/performance.md#the-loop"
+
+[[rule]]
+id = "one-change-at-a-time"
+says = "Make and measure one change per commit, so each gain and each regression has one cause."
+applies = ["performance"]
+judged_by = "agent"
+fix = "references/performance.md#the-loop"
+
+[[rule]]
+id = "gain-beats-noise"
+says = "Alternate the old and new versions. Keep a change that is faster in nearly every pair."
+applies = ["performance"]
+judged_by = "agent"
+fix = "references/performance.md#comparing-two-versions"
+
+[[rule]]
+id = "output-stays-the-same"
+says = "Compare the results of both versions, not only their times. Doing less work is the easiest false win."
+applies = ["performance"]
+judged_by = "agent"
+fix = "references/performance.md#false-wins"
+
+[[rule]]
+id = "profile-again-after-a-win"
+says = "After a fix, profile again and keep going until what is left isn't worth it. The next cost was hidden behind the first."
+applies = ["performance"]
+judged_by = "agent"
+fix = "references/performance.md#the-loop"
