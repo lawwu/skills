@@ -1,0 +1,24 @@
+# Type-checks the skills' scripts, starts each one on the oldest and newest Python it supports, and
+# checks the README's list of skills.
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    name: ty and pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      UV_PYTHON: '3.11'  # the same as python-version for ty; the tests pick their own
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked
+      - run: uv run --locked ty check --error-on-warning
+      - run: uv run --locked pytest
