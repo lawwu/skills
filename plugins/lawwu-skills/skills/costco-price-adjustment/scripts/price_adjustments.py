@@ -82,7 +82,7 @@ def find_candidates(purchases, prices, ledger, today: date, window: int) -> dict
             "purchase_date": p["purchase_date"],
         }
 
-        def skip(reason: str) -> None:
+        def skip(reason: str, base: dict = base) -> None:
             skipped.append({**base, "reason": reason})
 
         if p.get("status", "").lower() in INACTIVE_STATUSES:
@@ -178,7 +178,7 @@ def find_candidates(purchases, prices, ledger, today: date, window: int) -> dict
         candidates.append(entry)
 
     candidates.sort(key=lambda c: (c["days_left"], -Decimal(c["expected_credit_before_tax"])))
-    total = sum((Decimal(c["expected_credit_before_tax"]) for c in candidates), Decimal("0"))
+    total = sum((Decimal(c["expected_credit_before_tax"]) for c in candidates), Decimal(0))
     run_again_by = max(min(open_until) - timedelta(days=2), today) if open_until else None
     return {
         "today": today.isoformat(),
