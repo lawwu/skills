@@ -1,0 +1,18 @@
+# Without a changeset, a change to the plugin would be merged but never reach installed copies.
+name: Changeset
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  changeset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: bash .github/scripts/check-changeset.sh "$BASE_SHA"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
