@@ -122,8 +122,8 @@ def test_every_gated_project_in_a_repo_counts(tmp_path):
         write_data(root, leak=True)
         (root / "plumb.toml").write_text(TOML)
         gate.on(root)
-    reason = gate.hook_all(tmp_path, {})["reason"]
+    reason = (gate.hook_all(tmp_path, {}) or {})["reason"]
     assert "In a: " in reason and "In models/b: " in reason
     write_data(tmp_path / "a", leak=False)
-    reason = gate.hook_all(tmp_path, {})["reason"]
+    reason = (gate.hook_all(tmp_path, {}) or {})["reason"]
     assert "In a: " not in reason and "In models/b: " in reason
