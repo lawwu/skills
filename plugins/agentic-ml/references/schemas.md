@@ -4,6 +4,8 @@ Every skill writes a machine-readable JSON artifact alongside its text output. T
 
 See [vocabulary.md](vocabulary.md) for canonical enum values.
 
+Contents: [Base Schema](#base-schema) · [`review-target`](#review-target) · [`plan-experiment`](#plan-experiment) · [`build-baseline`](#build-baseline) · [`check-dataset-quality`](#check-dataset-quality) · [`check-data-pipeline`](#check-data-pipeline) · [`feature-engineer`](#feature-engineer) · [`babysit-training`](#babysit-training) · [`check-failed-run`](#check-failed-run) · [`check-eval`](#check-eval) · [`explain-model`](#explain-model) · [`train-model`](#train-model) · [`demonstrate-value`](#demonstrate-value) · [`build-review-page`](#build-review-page) · [`recommend-new-approaches`](#recommend-new-approaches) · [`select-approach`](#select-approach) · [`check-deployment-readiness`](#check-deployment-readiness) · [`orchestrate-e2e`](#orchestrate-e2e) · [`benchmark-e2e`](#benchmark-e2e)
+
 ## Base Schema
 
 All artifacts share these top-level fields:

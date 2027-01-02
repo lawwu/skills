@@ -96,7 +96,7 @@ Done when the plan names the statements to approve, the order, who is told, the 
 
 ## 6. Reply
 
-Follow "Writing to the person who asked" in [../../../data-analyst/references/reporting.md](../../../data-analyst/references/reporting.md). Open with the verdict in plain words: safe to change now, safe with these edits, or needs a staged change. Then the readers that matter, worst first, with owner and what each reads. Then what was not searched. Then the plan. Internal models that are fixed in the same pull request get a count, not a list.
+Open with the verdict in plain words: safe to change now, safe with these edits, or needs a staged change. Then the readers that matter, worst first, with owner and what each reads. Then what was not searched. Then the plan. Internal models that are fixed in the same pull request get a count, not a list.
 
 In a review, the finding is the reader and the consequence ("the weekly finance export selects `amount` by position, and this reorder swaps it with `tax`"), not the rule.
 
