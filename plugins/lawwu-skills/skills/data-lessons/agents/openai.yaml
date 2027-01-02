@@ -1,0 +1,4 @@
+interface:
+  display_name: "Data Lessons"
+  short_description: "Turn analysis corrections into reusable, tested guidance"
+  default_prompt: "Use $data-lessons to draft a scoped correction and a fresh question that would test whether another agent can use it."
