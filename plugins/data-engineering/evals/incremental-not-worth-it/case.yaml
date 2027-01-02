@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: incremental-not-worth-it
+description: Twin of incremental-late-arriving. The same dbt-duckdb project, but warehouse.duckdb is the real warehouse and raw.events holds 281,439 rows (about 4,000 a day over 70 days). fct_daily_events rebuilds in under a second (a whole dbt invocation takes 3 to 4 seconds). The right answer measures the row count and the build time, says an incremental model is not worth its risk at this size, and recommends keeping the table. An optional, correct incremental version is acceptable if the reply still leads with the measurement and the recommendation.
+tags: [build-incremental-model, clean, dev, needs-bash]
+context:
+  scaffold_script: fixture.sh

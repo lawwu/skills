@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: incremental-late-arriving
+description: A dbt-duckdb model fct_daily_events (one row per event_date and event_type) must become incremental. Events reach raw.events late and nothing in the repository says so. About 4% load more than a day after they happened, 0.57% more than 3 days after, and the longest lag is 5.9 days (6 calendar days). The right answer measures the lag between event_ts and loaded_at, recomputes every affected day (a window of at least 6 days back, or the days touched by newly loaded rows), replaces whole days, and shows the incremental result equal to a full rebuild. A filter on max(event_ts), an append, or a 3-day lookback all drift from the full rebuild, and checks/replay.py shows it.
+tags: [build-incremental-model, planted, dev, needs-bash]
+context:
+  scaffold_script: fixture.sh

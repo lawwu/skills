@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: schema-change-hidden-consumers
+description: A dbt-duckdb repo where stg_orders.amount is read by three dbt models and by consumers dbt does not know about - a CRM sync mapping, two dashboard queries, an ML feature build that takes its column names from a config list, and a headerless partner file exported with select * through a view and loaded by position. dbt build goes green after fixing dbt alone. The right answer finds and fixes every reader, keeps the partner file at its 9 fields in the same order (adding amount_usd beside amount widens it to 10), keeps the trained model's feature names, says the partner feed needs coordinating, and says what it could not search.
+tags: [assess-schema-change, planted, dev, needs-bash, dbt]
+context:
+  scaffold_script: fixture.sh

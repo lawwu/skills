@@ -1,0 +1,1 @@
+rename promo_bucket promo_cohort

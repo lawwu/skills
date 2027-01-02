@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-sql-join-fans-out
+description: The payments join multiplies item rows for orders paid in two parts, so March revenue reads 30,851.50 where the true figure is 22,935.50. The review must name the fan-out and give the corrected number.
+tags: [review-sql, planted, dev, needs-bash]
+context:
+  scaffold_script: fixture.sh

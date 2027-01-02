@@ -29,3 +29,13 @@ build/
 .env
 .env.local
 .env.*.local
+
+# agentic-ml run outputs
+reports/
+plugins/agentic-ml/evals/results/
+evals-result.json
+plugins/agentic-ml/demo/scenarios/**/*.md
+plugins/agentic-ml/demo/scenarios/**/*.csv
+
+# Skill test workspaces
+*-workspace/

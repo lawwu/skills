@@ -2,6 +2,17 @@
 
 Agent skills for Claude Code, Codex and other coding agents following the [Agent Skills](https://agentskills.io) open format.
 
+## Plugins
+
+One marketplace, four plugins. Install the ones you want.
+
+| Plugin | Skills | For |
+|--------|-------:|-----|
+| [lawwu-skills](#lawwu-skills) | 10 | General skills: PR babysitting, GitHub Actions locking, HTML explainers, skill creation |
+| [agentic-ml](plugins/agentic-ml/README.md) | 20 | The ML lifecycle: framing, target review, data audits, baselines, training, evaluation, explainability, deployment readiness, with review gates |
+| [data-analyst](plugins/data-analyst/README.md) | 10 | Analysis: explore data, write and review SQL, explain metric movements, reconcile numbers, experiments, checking and reporting |
+| [data-engineering](plugins/data-engineering/README.md) | 6 | Pipelines and warehouses: failure triage, incremental models, backfills, schema changes, data tests, BigQuery cost |
+
 ## Installation
 
 ### Claude Code
@@ -9,6 +20,9 @@ Agent skills for Claude Code, Codex and other coding agents following the [Agent
 ```bash
 claude plugin marketplace add lawwu/skills
 claude plugin install lawwu-skills@lawwu-skills
+claude plugin install agentic-ml@lawwu-skills
+claude plugin install data-analyst@lawwu-skills
+claude plugin install data-engineering@lawwu-skills
 ```
 
 Restart Claude Code after installation. Skills activate automatically when relevant.
@@ -30,7 +44,11 @@ For agents supporting the [skills.sh](https://skills.sh) ecosystem:
 npx skills add lawwu/skills
 ```
 
-## Available Skills
+## Shared systems
+
+The `agentic-ml` and `data-analyst` skills name a **role** and never a product: the warehouse, the data context layer (what data exists and what is wrong with it), the experiment tracker, the knowledge base (standards, metric definitions, lessons and decisions) and the review surface (where a person comments and signs off). Run `/setup-ml-systems` or `/setup-data-systems` once in a repository and it writes one short file per role under `docs/agents/` saying which system fills it there: BigQuery, Snowflake, PostgreSQL or DuckDB; [Open Data Context Layer](https://github.com/lawwu/open-data-context-layer); MLflow, Weights & Biases or Vertex AI; a Quartz repository; [HTML Server](https://github.com/lawwu/html-server) or pull requests; or a local choice that keeps everything in the repository. Both plugins read the same files.
+
+## lawwu-skills
 
 | Skill | Description |
 |-------|-------------|
@@ -45,7 +63,7 @@ npx skills add lawwu/skills
 | [optimize-repo](plugins/lawwu-skills/skills/optimize-repo/SKILL.md) | Optimize a repo's setup or its performance: audit and fix tooling and GitHub settings (uv, ruff, ty, zizmor, Dependabot, hooks, branch rules), or measure, rank and prove speedups with [Lighthouse](https://github.com/GoogleChrome/lighthouse), profilers and benchmarks. |
 | [skill-creator](plugins/lawwu-skills/skills/skill-creator/SKILL.md) | Create new skills, modify and improve existing skills, and measure skill performance |
 
-## Available Subagents
+### Subagents
 
 | Subagent | Description |
 |----------|-------------|
@@ -58,6 +76,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, skill templates, vendoring pol
 ## Inspiration
 
 - [Sentry's skills marketplace](https://github.com/getsentry/skills)
+- [Matt Pocock's skills](https://github.com/mattpocock/skills), for how to write for agents and for the binding pattern
+- [nimrodfisher/data-analytics-skills](https://github.com/nimrodfisher/data-analytics-skills) and [Anthropic's data plugin](https://github.com/anthropics/knowledge-work-plugins/tree/main/data), for the data analyst skills
+- [Google's data-agent-kit-plugin](https://github.com/GoogleCloudPlatform/data-agent-kit-plugin) and [google/skills](https://github.com/google/skills), for the ML and BigQuery practices
+- [effective-html](https://github.com/plannotator/effective-html) and [taste-skill](https://github.com/Leonxlnx/taste-skill), for HTML pages and dashboards
 - [claude.yml](https://github.com/anthropics/claude-code-action/blob/f956510b1afc643e768961656c10f7039534d553/examples/claude.yml)
 - [validate-frontmatter.yml](https://github.com/anthropics/claude-plugins-official/blob/b36fd4b753018b0b340803579399992a32e43502/.github/workflows/validate-frontmatter.yml)
 

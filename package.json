@@ -1,8 +1,10 @@
 {
-  "name": "lawwu-skills",
-  "version": "1.1.0",
+  "name": "skills-release-tooling",
   "private": true,
-  "description": "Release tooling only: Changesets keeps the plugin's version and CHANGELOG.md",
+  "description": "Release tooling only: Changesets keeps each plugin's version and CHANGELOG.md",
+  "workspaces": [
+    "plugins/*"
+  ],
   "scripts": {
     "changeset": "changeset",
     "version": "changeset version && node .github/scripts/sync-plugin-version.mjs"

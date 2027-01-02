@@ -1,0 +1,8 @@
+{
+  "name": "data-analyst",
+  "version": "0.1.0",
+  "description": "Skills for analysis work: explore data, write and review SQL, explain metric movements, reconcile numbers, design and analyze experiments, check an analysis and turn findings into a decision.",
+  "author": {
+    "name": "Lawrence Wu"
+  }
+}

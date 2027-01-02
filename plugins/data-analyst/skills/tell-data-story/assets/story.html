@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE ANSWER, AS A SENTENCE</title>
+<!--
+  Frame for a data story as one self-contained page. Copy it, replace the text in capitals, and keep the
+  order of the blocks. Every reported number is a slot filled by scripts/fill_story.py:
+    a value from a numbers file: two opening braces, metrics.path.to.value|.1%, two closing braces
+    a number a person chose: the same braces around =95%|interval level (declared, with its reason)
+  The page loads nothing from outside itself. Figures are inline SVG or HTML rows drawn by a script from
+  the data. Delete this comment and any block the story does not need.
+-->
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fbfaf7; --panel: #f2f0ea; --ink: #1d1c1a; --muted: #6a665e; --rule: #dcd8cf;
+    --c1: #2b6cb0; --c2: #c9701c; --warn: #96640f;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #151514; --panel: #1f1e1c; --ink: #ebe8e1; --muted: #a09b90; --rule: #34322e; --c1: #6aa9e9; --c2: #eb9a4b; --warn: #e0b04f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--serif); }
+  main { max-width: 44rem; margin: 0 auto; padding: 2.5rem 1.25rem 5rem; }
+  h1, h2, h3, .kicker, figcaption, table, .answer, .range, summary, footer { font-family: var(--sans); }
+  h1 { font-size: clamp(1.8rem, 4.5vw, 2.5rem); line-height: 1.14; margin: .2rem 0 .8rem; letter-spacing: -.01em; text-wrap: balance; }
+  h2 { font-size: 1.35rem; line-height: 1.25; margin: 3rem 0 .6rem; padding-top: 1rem; border-top: 1px solid var(--rule); text-wrap: balance; }
+  h3 { font-size: .8rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 1.6rem 0 .4rem; }
+  p { margin: .7rem 0; }
+  code { font: .86em var(--mono); background: var(--panel); padding: .08em .32em; border-radius: 4px; overflow-wrap: anywhere; }
+  .kicker { color: var(--muted); font-size: .8rem; letter-spacing: .04em; }
+  .num, td.n, .range b { font-variant-numeric: tabular-nums; }
+  /* The answer: what a reader with one minute leaves with. */
+  .answer { background: var(--panel); border-left: 4px solid var(--c1); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; margin: 1.4rem 0; font-size: .97rem; }
+  .answer ul { margin: 0; padding-left: 1.1rem; } .answer li { margin: .3rem 0; }
+  figure { margin: 1.2rem 0; }
+  figure svg { display: block; width: 100%; height: auto; overflow: visible; }
+  figcaption { color: var(--muted); font-size: .86rem; line-height: 1.45; margin-top: .5rem; }
+  /* Low, base and high as one scale, so the width of the range is seen before it is read. */
+  .range { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 1rem 0 .4rem; border-top: 3px solid var(--ink); }
+  .range div { padding: .6rem .8rem .2rem 0; } .range div + div { border-left: 1px solid var(--rule); padding-left: .8rem; }
+  .range span { display: block; font-size: .8rem; color: var(--muted); }
+  .range b { font-size: 1.5rem; font-weight: 650; line-height: 1.2; }
+  .range .base b { font-size: 2rem; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; font-size: .88rem; width: 100%; }
+  th, td { text-align: left; padding: .38rem .8rem .38rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; } td.n, th.n { text-align: right; white-space: nowrap; }
+  .assumed { color: var(--warn); font-weight: 600; }
+  .ask { border: 1px solid var(--ink); border-radius: 8px; padding: .2rem 1.1rem .6rem; margin: 1rem 0; }
+  details { margin: .6rem 0; } summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: .85rem; }
+  @media (max-width: 560px) { .range { grid-template-columns: 1fr; } .range div + div { border-left: 0; border-top: 1px solid var(--rule); padding-left: 0; } }
+  @media print { body { background: #fff; } figure, .ask { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">FOR WHOM · THE DECISION THEY FACE · DATE</p>
+    <h1>THE ANSWER, AS A SENTENCE WITH ITS NUMBER</h1>
+    <div class="answer">
+      <ul>
+        <li>THE FINDING, WITH ITS NUMBER AND WHAT IT IS COMPARED WITH.</li>
+        <li>WHAT IT IS WORTH, AS A RANGE, AND THE INPUT THE RANGE DEPENDS ON MOST.</li>
+        <li>WHAT TO DO, WHO DOES IT, BY WHEN. THEN THE ONE CAVEAT THAT COULD CHANGE IT.</li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- One section per finding, three at most. The heading states the finding. The figure comes first. -->
+  <section>
+    <h2>THE FIRST FINDING, STATED AS A SENTENCE</h2>
+    <figure>
+      <!-- the one chart that proves this finding: inline SVG or HTML rows, drawn from the data -->
+      <figcaption>WHAT TO NOTICE. DEFINITION, POPULATION, PERIOD, SOURCE QUERY.</figcaption>
+    </figure>
+    <p>SO WHAT: WHY THIS MATTERS FOR THE DECISION. THEN, BRIEFLY, WHAT THE FIGURE CANNOT SHOW.</p>
+  </section>
+
+  <section>
+    <h2>WHAT IT IS WORTH</h2>
+    <div class="range" role="group" aria-label="Impact range">
+      <div><span>Low</span><b>LOW SLOT</b></div>
+      <div class="base"><span>Base case, UNIT</span><b>BASE SLOT</b></div>
+      <div><span>High</span><b>HIGH SLOT</b></div>
+    </div>
+    <p>THE INPUT THE RANGE IS MOST SENSITIVE TO, AND WHAT WOULD NARROW IT. Low and high set every input to its bad or good end at once; they bound the result and are not a confidence interval.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Input</th><th class="n">Low</th><th class="n">Base</th><th class="n">High</th><th>Basis</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>INPUT NAME</td><td class="n">SLOT</td><td class="n">SLOT</td><td class="n">SLOT</td><td>measured</td><td>QUERY OR TEST</td></tr>
+        <tr><td>INPUT NAME</td><td class="n">SLOT</td><td class="n">SLOT</td><td class="n">SLOT</td><td class="assumed">assumed</td><td>WHY THIS IS REASONABLE</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>What is uncertain</h2>
+    <ul>
+      <li>WHAT WAS NOT MEASURED OR NOT CHECKED, AND HOW IT COULD MOVE THE ANSWER.</li>
+      <li>THIS CONCLUSION CHANGES IF: THE OBSERVABLE RESULT THAT WOULD REVERSE IT.</li>
+    </ul>
+  </section>
+
+  <section class="ask">
+    <h3>Recommendation</h3>
+    <p><b>THE ACTION, IN ONE SENTENCE.</b></p>
+    <p>NEXT STEP: WHO (A ROLE), DOES WHAT, BY WHEN, AND HOW WE WILL KNOW IT WORKED.</p>
+  </section>
+
+  <section>
+    <h2>Method and checks</h2>
+    <p>THE METHOD IN TWO OR THREE PLAIN SENTENCES: THE DATA, THE COMPARISON, THE ONE CHOICE THAT MOST AFFECTS THE RESULT.</p>
+    <h3>Checked</h3>
+    <ul><li>A CHECK THAT PASSED, WITH ITS NUMBER.</li></ul>
+    <h3>Not checked</h3>
+    <ul><li>AN ASSUMPTION NOBODY TESTED.</li></ul>
+    <details><summary>Definitions and queries</summary>
+      <p>EACH METRIC'S DEFINITION AND THE PATH OF THE QUERY BEHIND EACH NUMBER.</p>
+    </details>
+  </section>
+
+  <footer>
+    <p>Numbers are filled from NUMBERS FILES by <code>fill_story.py</code>. Analysis folder: <code>PATH</code>. Data as of AS-OF TIME.</p>
+  </footer>
+</main>
+</body>
+</html>

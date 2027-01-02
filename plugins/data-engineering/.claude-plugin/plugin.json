@@ -1,0 +1,8 @@
+{
+  "name": "data-engineering",
+  "version": "0.1.0",
+  "description": "Skills for data engineering work that changes data and infrastructure: triaging pipeline failures, incremental models, backfills, schema changes, data tests and BigQuery cost.",
+  "author": {
+    "name": "Lawrence Wu"
+  }
+}

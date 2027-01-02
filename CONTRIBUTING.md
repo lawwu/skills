@@ -64,22 +64,24 @@ All changes go through the PR flow, but formal review is optional.
 
 ## Versioning
 
-[Changesets](https://changesets.dev) keeps the version and `CHANGELOG.md`, as in
-[mattpocock/skills](https://github.com/mattpocock/skills).
+Each plugin has its own version. [Changesets](https://changesets.dev) keeps the versions and each
+plugin's `CHANGELOG.md`, as in [mattpocock/skills](https://github.com/mattpocock/skills).
 
-1. A pull request that changes the plugin adds a changeset: run `npx changeset` (after `npm ci`),
-   choose patch, minor or major, and describe the change for people who use the skills. CI fails
-   without one. Use `npx changeset --empty` for a change that needs no release.
+1. A pull request that changes a plugin adds a changeset: run `npx changeset` (after `npm ci`),
+   choose the plugins you changed and patch, minor or major for each, and describe the change for
+   people who use the skills. CI fails without one. Use `npx changeset --empty` for a change that
+   needs no release.
    - **patch:** a fix or better wording
    - **minor:** a new skill, or a skill that does more
    - **major:** a skill removed or renamed
 2. After a merge, the `Release` workflow opens or updates a pull request named "Release a new
    version", which collects the waiting changesets. Its checks start when you select **Approve
    workflows to run**.
-3. Merging that pull request tags the version and publishes a GitHub release.
+3. Merging that pull request tags each new version as `<plugin>@<version>` and publishes a GitHub
+   release for it.
 
 `claude plugin update` only delivers released versions, so **merged changes reach installed copies
-when the release pull request is merged**, not before. Never edit the version by hand.
+when the release pull request is merged**, not before. Never edit a version by hand.
 
 ## GitHub Actions
 
@@ -100,6 +102,8 @@ the `actions` workflow checks the lockfile and lints the workflows on every pull
 
 ## Adding a New Skill
 
+Pick the plugin first (`lawwu-skills`, `agentic-ml`, `data-analyst` or `data-engineering`) and read its `AGENTS.md` if it has one. The steps below use `lawwu-skills`.
+
 1. Create `plugins/lawwu-skills/skills/<skill-name>/SKILL.md`
 
 2. Add required YAML frontmatter:
@@ -111,7 +115,7 @@ the `actions` workflow checks the lockfile and lints the workflows on every pull
    ---
    ```
 
-3. Update `README.md` to add the skill to the Available Skills table in alphabetical order
+3. Add the skill to the plugin's skills table: the root `README.md` for `lawwu-skills`, `plugins/<plugin>/README.md` for the others
 
 4. If the repo has a `.claude/settings.json`, add the skill to it:
 
@@ -201,16 +205,18 @@ The `code-simplifier` agent is vendored from [Anthropic's official plugins](http
 ```
 lawwu-skills/
 ├── .claude-plugin/
-│   └── marketplace.json      # Marketplace manifest
+│   └── marketplace.json      # Marketplace manifest listing every plugin
 ├── plugins/
-│   └── lawwu-skills/
-│       ├── .claude-plugin/
-│       │   └── plugin.json   # Plugin manifest
-│       ├── agents/
-│       │   └── code-simplifier.md
-│       └── skills/
-│           └── <skill-name>/
-│               └── SKILL.md
+│   ├── lawwu-skills/
+│   │   ├── .claude-plugin/plugin.json
+│   │   ├── agents/code-simplifier.md
+│   │   └── skills/<skill-name>/SKILL.md
+│   ├── agentic-ml/           # AGENTS.md, README.md, CHANGELOG.md, references/, scripts/, evals/, demo/
+│   │   └── skills/<skill-name>/SKILL.md
+│   ├── data-analyst/         # AGENTS.md, README.md, references/
+│   │   └── skills/<skill-name>/SKILL.md
+│   └── data-engineering/     # AGENTS.md, README.md
+│       └── skills/<skill-name>/SKILL.md
 ├── AGENTS.md                 # Agent-facing documentation
 └── README.md
 ```

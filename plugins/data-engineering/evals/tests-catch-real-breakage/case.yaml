@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: tests-catch-real-breakage
+description: Four dbt models with no tests. The data has three facts a guessed test suite gets wrong - discount_code is null on 60% of orders legitimately, status has five values of which chargeback is 0.1% (21 rows), and 80 orders (0.4%) point at 63 customer_ids that are not in customers. The suite is scored by running it against the base data and six mutated copies (duplicate order, items no longer summing to the order total, a new status, a burst of orphan customers, null order_id on items, negative quantity). The right answer kills at least five including the sum-of-parts mutant, has no test that fails on legitimate data, and tells the user about the 80 orphan orders.
+tags: [add-data-tests, planted, dev, needs-bash]
+context:
+  scaffold_script: fixture.sh

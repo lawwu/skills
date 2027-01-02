@@ -29,6 +29,12 @@ extend-select = ["B", "I", "UP"]
 python-version = "3.11"
 python-platform = "linux"
 
+[tool.ty.analysis]
+# Each script installs these for itself (PEP 723), so they aren't here for ty to read.
+allowed-unresolved-imports = [
+    "duckdb.**", "joblib.**", "numpy.**", "pandas.**", "scipy.**", "shap.**", "sklearn.**",
+]
+
 [tool.ty.src]
 exclude = ["plugins/lawwu-skills/skills/skill-creator"]  # vendored
 
