@@ -12,6 +12,9 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'anthropics/claude-code-action@v1.0.298'
     '.github/workflows/dependabot-merge.yml': []
+    '.github/workflows/optimize-ml.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'astral-sh/setup-uv@v10.4.2'
     '.github/workflows/prek.yml':
         - 'actions/checkout@v7.0.1'
         - 'j178/prek-action@v3.1.3'
