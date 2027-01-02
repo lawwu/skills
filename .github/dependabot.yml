@@ -30,3 +30,31 @@ updates:
       npm:
         patterns: ['*']
         update-types: [major, minor]
+  # ty and pytest, which check the skills' scripts.
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      uv-patch:
+        patterns: ['*']
+        update-types: [patch]
+      uv:
+        patterns: ['*']
+        update-types: [major, minor]
+  # The hooks in .pre-commit-config.yaml.
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pre-commit-patch:
+        patterns: ['*']
+        update-types: [patch]
+      pre-commit:
+        patterns: ['*']
+        update-types: [major, minor]

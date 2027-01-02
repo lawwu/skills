@@ -10,11 +10,11 @@ This repository favors **incremental change** over perfection. Skills are living
 
 ## Prerequisites
 
-Install [prek](https://github.com/getsentry/prek) for pre-commit linting:
+Install [uv](https://docs.astral.sh/uv/), then the commit hooks, which [prek](https://github.com/j178/prek) runs:
 
 ```bash
-pip install prek
-pre-commit install
+uv tool install prek
+prek install
 ```
 
 ## Local Development
@@ -24,6 +24,18 @@ git clone git@github.com:lawwu/skills.git ~/lawwu-skills
 claude plugin marketplace add ~/lawwu-skills
 claude plugin install lawwu-skills
 ```
+
+## Checks
+
+CI runs these on every pull request:
+
+```bash
+uvx prek run --all-files            # hooks, including ruff
+uv run --locked ty check            # types in the skills' scripts
+uv run --locked pytest              # each script starts, and the README lists every skill
+```
+
+`skill-creator` is vendored, so ruff and ty leave it alone.
 
 ## Testing Skills
 

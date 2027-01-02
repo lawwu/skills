@@ -39,6 +39,7 @@ import json
 import os
 import re
 import sys
+from typing import Any
 
 ROOT = os.path.expanduser(os.environ.get("CLAUDE_PROJECTS_DIR", "~/.claude/projects"))
 # More than this many transcripts opening with the same 60 characters is a batch job.
@@ -53,8 +54,8 @@ NOISE_PREFIXES = (
     "This session is being continued",
     "If this event is something the user would act on",
 )
-TAGGED = re.compile(r"<(system-reminder|pasted_content)[^>]*>.*?</\1[^>]*>", re.S)
-COMMAND = re.compile(r"<command-message>.*?</command-message>|</?command-(name|args)>", re.S)
+TAGGED = re.compile(r"<(system-reminder|pasted_content)[^>]*>.*?</\1[^>]*>", re.DOTALL)
+COMMAND = re.compile(r"<command-message>.*?</command-message>|</?command-(name|args)>", re.DOTALL)
 SPACES = re.compile(r"\s+")
 
 
@@ -109,7 +110,7 @@ def raw_match(path: str, patterns: list[re.Pattern], need_all: bool) -> bool:
 
 
 def read_session(path: str, deep: bool) -> dict | None:
-    s = {
+    s: dict[str, Any] = {
         "path": path,
         "id": os.path.splitext(os.path.basename(path))[0],
         "title": "",
@@ -208,7 +209,7 @@ def main() -> int:
     if not args.terms and not args.recent:
         ap.error("give at least one search term, or --recent")
     try:
-        patterns = [re.compile(t, re.I) for t in args.terms]
+        patterns = [re.compile(t, re.IGNORECASE) for t in args.terms]
     except re.error as exc:
         ap.error(f"bad regular expression: {exc}")
 
@@ -234,7 +235,7 @@ def main() -> int:
         folders = {os.path.dirname(p) for p in candidates}
         first = {p: opener(p) for p in everything if os.path.dirname(p) in folders}
         counts = collections.Counter(v for v in first.values() if v)
-        paths = [p for p in candidates if first[p] and counts[first[p]] <= AUTOMATED_OVER]
+        paths = [p for p in candidates if (o := first[p]) and counts[o] <= AUTOMATED_OVER]
     searched = len(paths)
     hidden = len(candidates) - len(paths)
     hidden_note = (
