@@ -69,8 +69,8 @@ misleads. Without data, say so and go on.
 ## 4. Go through the rules
 
 Give each rule in [references/rules.md](references/rules.md) that applies one verdict:
-**problem**, **fine**, or **can't tell**. `plumb checks <ID>` names the rule a check tests. A missing practice is a problem only if it matters for
-this project at its stage.
+**problem**, **fine**, or **can't tell**. `plumb checks <ID>` names the rule a check tests. A
+missing practice is a problem only if it matters for this project at its stage.
 
 ## 5. Try to refute each problem
 

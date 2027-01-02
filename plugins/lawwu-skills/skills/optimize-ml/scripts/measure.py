@@ -9,7 +9,7 @@
 Without features, every column but the label counts as one.
 """
 
-import sys
+import argparse
 
 import numpy as np
 import pandas as pd
@@ -153,6 +153,11 @@ def main(train_path, test_path, label, *features):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 4:
-        sys.exit(__doc__)
-    main(*sys.argv[1:])
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    for name in ("train", "test", "label"):
+        parser.add_argument(name)
+    parser.add_argument("features", nargs="*")
+    args = parser.parse_args()
+    main(args.train, args.test, args.label, *args.features)

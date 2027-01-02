@@ -29,7 +29,7 @@ LARGE_BYTES = 5_000_000
 
 def run(cmd: list[str], cwd: Path) -> tuple[int, str]:
     try:
-        done = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=30)
+        done = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=30, check=False)
     except (OSError, subprocess.TimeoutExpired) as error:
         return 1, str(error)
     return done.returncode, done.stdout

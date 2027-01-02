@@ -25,6 +25,9 @@ workflows:
     '.github/workflows/skill-review.yml':
         - 'actions/checkout@v7.0.1'
         - 'anthropics/claude-code-action@v1.0.298'
+    '.github/workflows/tests.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'astral-sh/setup-uv@v10.4.2'
     '.github/workflows/validate-frontmatter.yml':
         - 'lawwu/actions@validate-frontmatter/v1.0.0'
 dependencies:

@@ -22,9 +22,11 @@ def render() -> str:
     out = [
         "# The rules",
         "",
-        "Generated from [ml-rules](https://github.com/lawwu/ml-rules) "
-        f"{data['version']} (`{data['digest'][:19]}`) by `evals/optimize-ml/make_rules.py` in lawwu/skills. "
-        "Change them there. The sources and their licences are listed there too.",
+        (
+            "Generated from [ml-rules](https://github.com/lawwu/ml-rules) "
+            f"{data['version']} (`{data['digest'][:19]}`) by `evals/optimize-ml/make_rules.py` in lawwu/skills. "
+            "Change them there. The sources and their licences are listed there too."
+        ),
     ]
     for kind, heading in GROUPS.items():
         out += ["", f"## {heading}", ""]

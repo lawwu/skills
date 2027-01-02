@@ -45,7 +45,7 @@ def test_links_lead_somewhere(page):
         target = (page.parent / path) if path else page
         assert target.exists(), link
         if anchor:
-            titles = re.findall(r"^#+ (.+)$", target.read_text(), re.M)
+            titles = re.findall(r"^#+ (.+)$", target.read_text(), re.MULTILINE)
             slugs = [re.sub(r"[^\w\- ]", "", t.lower()).replace(" ", "-") for t in titles]
             assert anchor in slugs, link
 
