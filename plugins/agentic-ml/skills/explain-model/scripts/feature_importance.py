@@ -106,12 +106,12 @@ def load_model(model_path: str):
             model = xgb.XGBClassifier()
             model.load_model(str(path))
             return model
-        except (ImportError, Exception):
+        except Exception:  # noqa: BLE001, S110 - not this library's format, so try the next
             pass
         try:
             lgb = importlib.import_module("lightgbm")
             return lgb.Booster(model_file=str(path))
-        except (ImportError, Exception):
+        except Exception:  # noqa: BLE001, S110 - not this library's format, so try the next
             pass
 
     if path.is_dir():
@@ -122,7 +122,7 @@ def load_model(model_path: str):
             model = transformers.AutoModelForSequenceClassification.from_pretrained(str(path))
             return (model, tokenizer)
         except Exception as e:
-            raise ValueError(f"Could not load HF model from {path}: {e}")
+            raise ValueError(f"Could not load HF model from {path}: {e}") from e
 
     raise ValueError(
         f"Cannot load model from '{path}'. Supported: .pkl, .pickle, .joblib, .json (XGBoost/LightGBM), "
@@ -219,7 +219,7 @@ def compute_shap(model, X, shap_sample: int) -> dict:
     shap_array = _shap_to_samples_features_outputs(shap_values, n_features=X.shape[1])
     # mean |SHAP| over samples, then averaged over outputs (classes)
     mean_abs = np.abs(shap_array).mean(axis=0).mean(axis=-1)
-    return dict(zip(X.columns, (float(v) for v in mean_abs)))
+    return dict(zip(X.columns, (float(v) for v in mean_abs), strict=False))
 
 
 def _shap_to_samples_features_outputs(shap_values, n_features: int):
@@ -253,7 +253,7 @@ def compute_permutation(model, X, y, n_repeats: int, scoring) -> dict:
     result = permutation_importance(
         model, X, y, n_repeats=n_repeats, scoring=scoring, random_state=42
     )
-    return dict(zip(X.columns, result.importances_mean.tolist()))
+    return dict(zip(X.columns, result.importances_mean.tolist(), strict=False))
 
 
 def compute_builtin(model, X) -> dict:
@@ -272,14 +272,14 @@ def compute_builtin(model, X) -> dict:
         # LightGBM Booster
         scores = model.feature_importance(importance_type="gain")
         feature_names = model.feature_name()
-        return dict(zip(feature_names, scores.tolist()))
+        return dict(zip(feature_names, scores.tolist(), strict=False))
     else:
         raise ValueError(
             f"Model type '{type(model).__name__}' does not expose built-in importance. "
             "Use --method permutation or shap."
         )
 
-    return dict(zip(X.columns, scores.tolist()))
+    return dict(zip(X.columns, scores.tolist(), strict=False))
 
 
 def rank_features(importance_dict: dict, top_n: int) -> list[dict]:

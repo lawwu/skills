@@ -67,6 +67,7 @@ import json
 import math
 import sys
 from collections import defaultdict
+from typing import Any
 
 RATE_FORMULA = (
     "rate effect = (r_after - r_before) * (w_before + w_after) / 2; "
@@ -89,7 +90,7 @@ def read_sums(
 ) -> dict:
     """Sum each column per segment for the two periods. Returns {segment: {(col, 'a'|'b'): sum}}."""
     try:
-        handle = open(path, newline="", encoding="utf-8-sig")
+        handle = open(path, newline="", encoding="utf-8-sig")  # noqa: SIM115 - the with below closes it
     except OSError as exc:
         die(f"cannot read {path}: {exc}")
     with handle:
@@ -138,17 +139,17 @@ def decompose_rate(sums: dict, num: str, den: str) -> dict:
     total_a = sum(s[(num, "a")] for s in sums.values()) / den_a
     total_b = sum(s[(num, "b")] for s in sums.values()) / den_b
     mid = (total_a + total_b) / 2
-    rows = []
+    rows: list[dict[str, Any]] = []
     for seg, s in sums.items():
         da, db = s[(den, "a")], s[(den, "b")]
         wa, wb = da / den_a, db / den_b
         ra = s[(num, "a")] / da if da > 0 else None
         rb = s[(num, "b")] / db if db > 0 else None
         in_both = ra is not None and rb is not None
-        if ra is None and rb is None:
-            continue
         ra_used = ra if ra is not None else rb
         rb_used = rb if rb is not None else ra
+        if ra_used is None or rb_used is None:  # the segment is empty in both periods
+            continue
         rate_effect = (rb_used - ra_used) * (wa + wb) / 2
         mix_effect = (wb - wa) * ((ra_used + rb_used) / 2 - mid)
         rows.append(
@@ -190,10 +191,15 @@ def decompose_rate(sums: dict, num: str, den: str) -> dict:
 def decompose_total(sums: dict, value: str, count: str | None) -> dict:
     total_a = sum(s[(value, "a")] for s in sums.values())
     total_b = sum(s[(value, "b")] for s in sums.values())
-    rows = []
+    rows: list[dict[str, Any]] = []
     for seg, s in sums.items():
         va, vb = s[(value, "a")], s[(value, "b")]
-        row = {"segment": seg, "value_before": va, "value_after": vb, "effect": vb - va}
+        row: dict[str, Any] = {
+            "segment": seg,
+            "value_before": va,
+            "value_after": vb,
+            "effect": vb - va,
+        }
         if count:
             na, nb = s[(count, "a")], s[(count, "b")]
             if na < 0 or nb < 0:
@@ -208,6 +214,7 @@ def decompose_total(sums: dict, value: str, count: str | None) -> dict:
             ub = vb / nb if nb > 0 else None
             ua_used = ua if ua is not None else ub
             ub_used = ub if ub is not None else ua
+            assert ua_used is not None and ub_used is not None  # na or nb is above zero
             row |= {
                 "count_before": na,
                 "count_after": nb,
@@ -274,7 +281,7 @@ def table(header: list[str], body: list[list[str]]) -> str:
     for r in [header, *body]:
         cells = [
             str(c).ljust(w) if i == 0 else str(c).rjust(w)
-            for i, (c, w) in enumerate(zip(r, widths))
+            for i, (c, w) in enumerate(zip(r, widths, strict=False))
         ]
         lines.append("  ".join(cells).rstrip())
     return "\n".join(lines)

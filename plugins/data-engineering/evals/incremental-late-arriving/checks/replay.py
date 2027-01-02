@@ -40,7 +40,7 @@ IGNORE = shutil.ignore_patterns(
 
 
 def sh(cmd, cwd):
-    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
     return p.returncode, p.stdout + p.stderr
 
 

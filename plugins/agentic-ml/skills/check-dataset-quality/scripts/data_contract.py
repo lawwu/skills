@@ -428,7 +428,7 @@ def cmd_validate(args) -> None:
 
 
 def parse_args(argv=None):
-    cols = lambda s: [c for c in s.split(",") if c]  # noqa: E731
+    cols = lambda s: [c for c in s.split(",") if c]
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )

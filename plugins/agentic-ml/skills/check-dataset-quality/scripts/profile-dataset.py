@@ -190,12 +190,12 @@ def _safe_float(v) -> float | None:
         return None
     try:
         f = float(v)
-        return None if (f != f) else round(f, 6)  # NaN check
+        return None if math.isnan(f) else round(f, 6)
     except (TypeError, ValueError):
         return None
 
 
-def _safe_rate(numerator: int | float, denominator: int | float) -> float | None:
+def _safe_rate(numerator: float, denominator: float) -> float | None:
     if not denominator:
         return None
     return round(float(numerator) / float(denominator), 4)

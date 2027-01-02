@@ -59,7 +59,7 @@ VOID = {
     "wbr",
 }
 SOURCES_ID = "review-sources"
-SOURCES_RE = re.compile(r'(<script[^>]*\bid="review-sources"[^>]*>)(.*?)(</script>)', re.S)
+SOURCES_RE = re.compile(r'(<script[^>]*\bid="review-sources"[^>]*>)(.*?)(</script>)', re.DOTALL)
 NUMBER_RE = re.compile(
     r"(?<![\w.])(?<!\w[-−])[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?"
 )  # not the 001 of "run-001"
@@ -69,7 +69,7 @@ MISSING = object()
 
 
 class Node:
-    def __init__(self, tag: str, attrs: dict[str, str], parent: "Node | None"):
+    def __init__(self, tag: str, attrs: dict[str, str], parent: Node | None):
         self.tag, self.attrs, self.parent = tag, attrs, parent
         self.text: list[str] = []  # every text descendant, in order
 
@@ -309,7 +309,7 @@ def check(page_path: Path, root: Path, max_words: int, strict: bool) -> dict:
     for n in page.nodes:
         if n.tag == "img" and "alt" not in n.attrs:
             errors.append("<img> without alt text")
-        outer_svg = n.tag == "svg" and not n.within(lambda a: a is not n and a.tag == "svg")
+        outer_svg = n.tag == "svg" and not n.within(lambda a, n=n: a is not n and a.tag == "svg")
         if outer_svg or "data-chart" in n.attrs:
             labelled = (
                 n.attrs.get("aria-label")

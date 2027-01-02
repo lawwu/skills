@@ -91,7 +91,7 @@ Walk the user through these steps:
 4. **Install pre-commit hooks** (optional but recommended)
    ```bash
    cd <repo_name>
-   pip install prek && pre-commit install
+   uv tool install prek && prek install
    ```
 
 ## Step 6: Next steps

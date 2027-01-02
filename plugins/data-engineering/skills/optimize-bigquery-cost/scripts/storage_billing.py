@@ -46,6 +46,7 @@ import csv
 import json
 import sys
 from collections import defaultdict
+from typing import Any
 
 GIB = 1024**3
 BYTE_COLUMNS = (
@@ -100,7 +101,7 @@ def parse_args() -> argparse.Namespace:
 
 def read_rows(path: str) -> list[dict]:
     try:
-        handle = open(path, newline="", encoding="utf-8-sig")
+        handle = open(path, newline="", encoding="utf-8-sig")  # noqa: SIM115 - the with below closes it
     except OSError as error:
         fail(f"cannot read {path}: {error.strerror}")
     with handle:
@@ -114,7 +115,7 @@ def read_rows(path: str) -> list[dict]:
             )
         rows = []
         for line, raw in enumerate(reader, start=2):
-            row = {"table_schema": (raw["table_schema"] or "").strip()}
+            row: dict[str, Any] = {"table_schema": (raw["table_schema"] or "").strip()}
             if not row["table_schema"]:
                 fail(f"{path} line {line}: table_schema is empty.")
             for column in BYTE_COLUMNS:

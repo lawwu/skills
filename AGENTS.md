@@ -31,8 +31,9 @@ ALWAYS use `/skill-creator` — it handles requirements, writing, registration, 
 ### Registration Checklist
 1. Create `plugins/<plugin>/skills/<skill-name>/SKILL.md`
 2. Add to the Available Skills table for that plugin: the root `README.md` for `lawwu-skills`, and `plugins/<plugin>/README.md` for the others (alphabetical by canonical skill name unless the table is ordered by stage; exclude aliases/symlinks)
-3. Add to `.claude/settings.json`: `Skill(<plugin>:<skill-name>)`
-4. A new plugin also needs `plugins/<plugin>/.claude-plugin/plugin.json`, an entry in `.claude-plugin/marketplace.json`, and a row in the root `README.md` Plugins table
+3. If the repo has a `.claude/settings.json`, add to it: `Skill(<plugin>:<skill-name>)`
+4. Add a changeset, for a new or changed skill: `npx changeset`, or write `.changeset/<name>.md` as described in `CONTRIBUTING.md`
+5. A new plugin also needs `plugins/<plugin>/.claude-plugin/plugin.json`, a `package.json` beside that folder with the same name and version, an entry in `.claude-plugin/marketplace.json`, and a row in the root `README.md` Plugins table
 
 ## Key Conventions
 - Frontmatter `---` must be the **first line** of SKILL.md — no comments before it

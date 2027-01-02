@@ -378,7 +378,7 @@ def main(args) -> None:
                 "parity_pass": False,
             }
     parity.update(
-        {"task": task, "n_ref": int(len(found)), "n_scored": len(rows), "n_missing_keys": n_missing}
+        {"task": task, "n_ref": len(found), "n_scored": len(rows), "n_missing_keys": n_missing}
     )
     if n_missing:
         parity["parity_pass"] = False

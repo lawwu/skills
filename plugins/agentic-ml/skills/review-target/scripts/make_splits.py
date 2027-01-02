@@ -217,7 +217,11 @@ def split_group(gkeys, strat, is_pos, rng, fv, ft, assign) -> dict:
         sz = sizes.loc[groups].to_numpy(dtype=float)
         mid = (np.cumsum(sz) - sz / 2) / sz.sum()
         gsplit.update(
-            zip(groups, np.where(mid < ft, "test", np.where(mid < ft + fv, "val", "train")))
+            zip(
+                groups,
+                np.where(mid < ft, "test", np.where(mid < ft + fv, "val", "train")),
+                strict=False,
+            )
         )
     assign[:] = pd.Series(gkeys).map(gsplit).to_numpy()
     return {"n_groups": len(sizes), "group_stratified": stratified}

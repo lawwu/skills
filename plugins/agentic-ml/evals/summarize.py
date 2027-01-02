@@ -51,6 +51,7 @@ def git_sha(path: Path) -> str | None:
             ["git", "-C", str(path), "rev-parse", "--short", "HEAD"],
             capture_output=True,
             text=True,
+            check=False,
             timeout=5,
         )
         return out.stdout.strip() or None

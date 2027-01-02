@@ -549,7 +549,7 @@ def cmd_train(args) -> None:
         pipe = fit_pipeline(args, pipe, X[is_tr], y_all[is_tr], X[is_va], y_all[is_va])
     notes += sorted({f"{w.category.__name__}: {str(w.message)[:160]}" for w in caught})[:5]
     # Stash what serving needs on the pipeline itself so model.joblib is self-describing.
-    setattr(pipe, "agentic_ml_", meta)
+    pipe.agentic_ml_ = meta
 
     est = pipe.named_steps["model"]
     if args.model == "lightgbm":

@@ -40,7 +40,7 @@ import datetime as dt
 import json
 import statistics
 import sys
-from itertools import combinations
+from itertools import combinations, pairwise
 from pathlib import Path
 
 import duckdb
@@ -234,7 +234,7 @@ def date_coverage(con, name: str) -> dict | None:
     }
     if len(dates) < 3:
         return out
-    steps = [(b - a).days for a, b in zip(dates, dates[1:], strict=False)]
+    steps = [(b - a).days for a, b in pairwise(dates)]
     cadence = statistics.median(steps)
     out["cadence_days"] = cadence
     weekdays_only = cadence == 1 and len(dates) >= 10 and all(d.weekday() < 5 for d in dates)

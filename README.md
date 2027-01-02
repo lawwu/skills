@@ -8,7 +8,7 @@ One marketplace, four plugins. Install the ones you want.
 
 | Plugin | Skills | For |
 |--------|-------:|-----|
-| [lawwu-skills](#lawwu-skills) | 8 | General skills: PR babysitting, GitHub Actions locking, HTML explainers, skill creation |
+| [lawwu-skills](#lawwu-skills) | 10 | General skills: PR babysitting, GitHub Actions locking, HTML explainers, skill creation |
 | [agentic-ml](plugins/agentic-ml/README.md) | 20 | The ML lifecycle: framing, target review, data audits, baselines, training, evaluation, explainability, deployment readiness, with review gates |
 | [data-analyst](plugins/data-analyst/README.md) | 10 | Analysis: explore data, write and review SQL, explain metric movements, reconcile numbers, experiments, checking and reporting |
 | [data-engineering](plugins/data-engineering/README.md) | 6 | Pipelines and warehouses: failure triage, incremental models, backfills, schema changes, data tests, BigQuery cost |
@@ -55,10 +55,12 @@ The `agentic-ml` and `data-analyst` skills name a **role** and never a product: 
 | [babysit-pr](plugins/lawwu-skills/skills/babysit-pr/SKILL.md) | Shepherd a GitHub pull request to green: resolve conflicts (asking Dependabot to rebase its own PRs), fix failing CI, address review comments, wait for checks, and repeat until it is ready to merge. |
 | [costco-price-adjustment](plugins/lawwu-skills/skills/costco-price-adjustment/SKILL.md) | Find Costco purchases whose price has dropped within 30 days, submit the Costco.com price adjustment form for each, and track the credits. |
 | [create-skills-marketplace](plugins/lawwu-skills/skills/create-skills-marketplace/SKILL.md) | Scaffold a new Claude Code skills marketplace from the [cookiecutter template](https://github.com/lawwu/skills-marketplace). |
+| [data-lessons](plugins/lawwu-skills/skills/data-lessons/SKILL.md) | Turn data corrections into reusable notes tied to tables and columns, then apply them when writing or reviewing SQL. |
 | [find-past-work](plugins/lawwu-skills/skills/find-past-work/SKILL.md) | Find work from an earlier Claude Code session and report where it lives now (session, folder, branch, PR or file) and whether it was merged, by searching local transcripts and checking git and GitHub. |
-| [hn-blog-review](plugins/lawwu-skills/skills/hn-blog-review/SKILL.md) | Generate 10–20 realistic Hacker News-style comments on a draft blog post to stress-test its arguments before publishing. |
+| [hn-blog-review](plugins/lawwu-skills/skills/hn-blog-review/SKILL.md) | Simulate Hacker News comments on a draft blog post to find weak arguments and improve it before publishing. |
 | [html-explainer](plugins/lawwu-skills/skills/html-explainer/SKILL.md) | Explain a topic as one self-contained HTML page built around charts, step-through sequence diagrams and clickable diagrams, written for a staff data scientist (personal: tuned to one reader). Adapted from [effective-html](https://github.com/plannotator/effective-html). |
 | [lock-github-actions](plugins/lawwu-skills/skills/lock-github-actions/SKILL.md) | Lock a repo's GitHub Actions to exact commits with [gh-actions-lock](https://github.com/github/gh-actions-lock), lint the workflows with [zizmor](https://docs.zizmor.sh) and fix its findings, check both in CI, and make the checks required. |
+| [optimize-repo](plugins/lawwu-skills/skills/optimize-repo/SKILL.md) | Optimize a repo's setup or its performance: audit and fix tooling and GitHub settings (uv, ruff, ty, zizmor, Dependabot, hooks, branch rules), or measure, rank and prove speedups with [Lighthouse](https://github.com/GoogleChrome/lighthouse), profilers and benchmarks. |
 | [skill-creator](plugins/lawwu-skills/skills/skill-creator/SKILL.md) | Create new skills, modify and improve existing skills, and measure skill performance |
 
 ### Subagents

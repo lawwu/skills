@@ -46,7 +46,11 @@ def main():
     results = {}
     try:
         p = subprocess.run(
-            ["bash", str(CASE_DIR / "fixture.sh")], cwd=tmp, capture_output=True, text=True
+            ["bash", str(CASE_DIR / "fixture.sh")],
+            cwd=tmp,
+            capture_output=True,
+            text=True,
+            check=False,
         )
         if p.returncode != 0:
             print(p.stdout + p.stderr)

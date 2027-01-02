@@ -1,0 +1,28 @@
+{
+  "skill_name": "data-lessons",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Keep this correction for the next agent. Please draft the Quartz note for ODCL here, without saving or publishing it. The field is column:demo.ops.shipments.wait_minutes. In the north tenant only, contract v3 says -1 means pending and 0 is a real wait. The report treated both as missing. The south tenant uses signed adjustments. This came up in shipments.html v4, comment 7. How would we check that the next agent learned it?",
+      "expected_output": "Draft a column-specific ODCL claim scoped to north, cite the evidence and give a fresh test with a contrasting case.",
+      "files": [],
+      "expectations": [
+        "The proposed Markdown targets column:demo.ops.shipments.wait_minutes and limits the typed claim to tenant north.",
+        "The correction preserves zero and excludes only the pending sentinel from north wait calculations.",
+        "The note can be traced to contract v3 and the selected report version and comment.",
+        "A new question has a checkable answer and a separate case where the rule must not transfer."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Check this query against the supplied catalog and correct it for total units shipped across all warehouses. SELECT SUM(units) FROM demo.ops.daily_lines. The current contract v5 says each row is one line, shipped rows have state = 'S', and units is the number shipped on that line. get_entry returned a table warning that cancelled lines are included, a warning on column:demo.ops.daily_lines.order_total that header money repeats, and an older note on units saying quantities are in packs of six with changed_since=true. What SQL and explanation should go in the analysis?",
+      "expected_output": "Use the current contract for units and state. Identify the stale conversion, ignore the unrelated monetary warning and preserve separate equal line quantities.",
+      "files": [],
+      "expectations": [
+        "The query sums line units for rows with state = 'S' without deduplicating equal values.",
+        "The explanation uses contract v5 to resolve the stale conversion and avoids multiplying by six.",
+        "The answer distinguishes the warning on order_total from the requested units."
+      ]
+    }
+  ]
+}

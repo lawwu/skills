@@ -1,14 +1,4 @@
-# Changelog
-
-All notable changes to this project are documented here.
-
-Entries through 0.4.0 are the releases cut in [lawwu/agentic-ml-plugin](https://github.com/lawwu/agentic-ml-plugin), where the plugin was developed. From 0.5.0 it lives in [lawwu/skills](https://github.com/lawwu/skills), where releases are tagged `agentic-ml@v<version>`. Categories: **Skills & Features**, **Bug Fixes**, **Documentation**, **Maintenance**.
-
----
-
-## [Unreleased]
-
----
+# agentic-ml
 
 ## [0.5.0] — 2026-12-19
 
@@ -41,6 +31,10 @@ Entries through 0.4.0 are the releases cut in [lawwu/agentic-ml-plugin](https://
 
 - docs: add System Role vocabulary; `AGENTS.md` says how a skill names a role and which skills carry no gate artifact
 - docs: add Review Page and Review Verdict vocabulary; add the `build-review-page` schema and the reviewer-response line format
+
+---
+
+Entries from here down are the releases cut in [lawwu/agentic-ml-plugin](https://github.com/lawwu/agentic-ml-plugin), where the plugin was developed. 0.5.0 is its first version in [lawwu/skills](https://github.com/lawwu/skills); [Changesets](https://changesets.dev) writes the entries after that.
 
 ---
 

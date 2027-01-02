@@ -189,6 +189,7 @@ def bootstrap(c: Arm, t: Arm, conf: float, reps: int, seed: int) -> dict:
     rng = np.random.default_rng(seed)
 
     def draws(a: Arm) -> np.ndarray:
+        assert a.y is not None and a.d is not None  # --bootstrap reads rows, never counts
         out = np.empty(reps)
         for i in range(reps):
             idx = rng.integers(0, a.units, a.units)
@@ -333,12 +334,18 @@ def srm_lines(units_c: int, units_t: int, s: dict) -> list[str]:
         ]
     return lines + [
         "Sample ratio mismatch (chi-square, 1 df, randomization units)",
-        f"  control {units_c:,} (expected {s['expected_control']:,.1f}), "
-        f"treatment {units_t:,} (expected {s['expected_treatment']:,.1f})",
-        f"  planned control share {s['planned_control_share']:.4g}, "
-        f"observed {s['observed_control_share']:.4f}",
-        f"  chi-square {s['chi2']:.4f}, p = {s['p_value']:.4g} "
-        f"-> {'MISMATCH (p < 0.001)' if s['mismatch'] else 'no mismatch at p < 0.001'}",
+        (
+            f"  control {units_c:,} (expected {s['expected_control']:,.1f}), "
+            f"treatment {units_t:,} (expected {s['expected_treatment']:,.1f})"
+        ),
+        (
+            f"  planned control share {s['planned_control_share']:.4g}, "
+            f"observed {s['observed_control_share']:.4f}"
+        ),
+        (
+            f"  chi-square {s['chi2']:.4f}, p = {s['p_value']:.4g} "
+            f"-> {'MISMATCH (p < 0.001)' if s['mismatch'] else 'no mismatch at p < 0.001'}"
+        ),
     ]
 
 
@@ -369,14 +376,18 @@ def render(o: dict) -> str:
     lines += [
         "",
         f"Lift, treatment minus control{mark}",
-        f"  absolute: {eff(r['absolute_lift'])}, {conf} CI "
-        f"[{eff(r['absolute_ci'][0])}, {eff(r['absolute_ci'][1])}]",
+        (
+            f"  absolute: {eff(r['absolute_lift'])}, {conf} CI "
+            f"[{eff(r['absolute_ci'][0])}, {eff(r['absolute_ci'][1])}]"
+        ),
         f"    method: {r['absolute_ci_method']}",
     ]
     if r["relative_ci"]:
         lines += [
-            f"  relative: {pct(r['relative_lift'])}, {conf} CI "
-            f"[{pct(r['relative_ci'][0])}, {pct(r['relative_ci'][1])}]",
+            (
+                f"  relative: {pct(r['relative_lift'])}, {conf} CI "
+                f"[{pct(r['relative_ci'][0])}, {pct(r['relative_ci'][1])}]"
+            ),
             f"    method: {r['relative_ci_method']}",
         ]
     elif r["relative_lift"] is not None:
@@ -388,8 +399,10 @@ def render(o: dict) -> str:
         lines.append("  relative: undefined, the control estimate is 0")
     df = "" if r["df"] is None else f", df = {r['df']:.1f}"
     lines += [
-        f"  p-value: {r['p_value']:.4g} ({r['alternative']}; {r['test']}; "
-        f"statistic {r['statistic']:.4f}{df})",
+        (
+            f"  p-value: {r['p_value']:.4g} ({r['alternative']}; {r['test']}; "
+            f"statistic {r['statistic']:.4f}{df})"
+        ),
     ]
     b = o.get("bootstrap")
     if b:

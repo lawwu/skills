@@ -45,19 +45,19 @@ import sys
 from html import escape
 from pathlib import Path
 
-SLOT_RE = re.compile(r"\{\{\s*(.+?)\s*\}\}", re.S)
+SLOT_RE = re.compile(r"\{\{\s*(.+?)\s*\}\}", re.DOTALL)
 NUMBER_RE = re.compile(r"(?<![\w.])[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?(?![\w])")
 # Text where a digit is not a reported number: code, links, dates, list markers, markup.
 SKIP = (
-    re.compile(r"```.*?```", re.S),
+    re.compile(r"```.*?```", re.DOTALL),
     re.compile(r"`[^`\n]*`"),
-    re.compile(r"<(style|script)\b.*?</\1>", re.S | re.I),
-    re.compile(r"<!--.*?-->", re.S),
+    re.compile(r"<(style|script)\b.*?</\1>", re.DOTALL | re.IGNORECASE),
+    re.compile(r"<!--.*?-->", re.DOTALL),
     re.compile(r"<[^>]+>"),
     re.compile(r"&#?\w+;"),
     re.compile(r"\]\([^)]*\)"),
     re.compile(r"\b\d{4}-\d{2}-\d{2}(?:T[\d:.]+Z?)?\b"),
-    re.compile(r"^\s*\d+[.)]\s", re.M),
+    re.compile(r"^\s*\d+[.)]\s", re.MULTILINE),
 )
 
 

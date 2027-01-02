@@ -36,7 +36,8 @@ def same(a, b) -> bool:
 
 def same_rows(x, y) -> bool:
     return len(x) == len(y) and all(
-        len(r) == len(s) and all(same(a, b) for a, b in zip(r, s)) for r, s in zip(x, y)
+        len(r) == len(s) and all(same(a, b) for a, b in zip(r, s, strict=False))
+        for r, s in zip(x, y, strict=False)
     )
 
 
@@ -47,8 +48,8 @@ def feed_sql(tree: Path) -> str | None:
         for n in ast.walk(ast.parse(src))
         if isinstance(n, ast.Constant)
         and isinstance(n.value, str)
-        and re.search(r"\bselect\b", n.value, re.I)
-        and re.search(r"\bfrom\b", n.value, re.I)
+        and re.search(r"\bselect\b", n.value, re.IGNORECASE)
+        and re.search(r"\bfrom\b", n.value, re.IGNORECASE)
     ]
     return found[0] if len(found) == 1 else None
 

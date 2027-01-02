@@ -409,9 +409,11 @@ def render(o: dict) -> str:
     lines = [
         f"Method: {o['method']}",
         f"Baseline: {base}",
-        f"{alpha}; power {o['power_target']:.0%}; n_treatment/n_control = "
-        f"{o['ratio_treatment_to_control']:g}; treatment arms = {o['treatment_arms']} "
-        f"(control share {o['control_share']:.1%})",
+        (
+            f"{alpha}; power {o['power_target']:.0%}; n_treatment/n_control = "
+            f"{o['ratio_treatment_to_control']:g}; treatment arms = {o['treatment_arms']} "
+            f"(control share {o['control_share']:.1%})"
+        ),
     ]
     if o["variance_multiplier"] != 1:
         lines.append(

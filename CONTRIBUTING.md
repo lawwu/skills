@@ -10,11 +10,11 @@ This repository favors **incremental change** over perfection. Skills are living
 
 ## Prerequisites
 
-Install [prek](https://github.com/getsentry/prek) for pre-commit linting:
+Install [uv](https://docs.astral.sh/uv/), then the commit hooks, which [prek](https://github.com/j178/prek) runs:
 
 ```bash
-pip install prek
-pre-commit install
+uv tool install prek
+prek install
 ```
 
 ## Local Development
@@ -24,6 +24,18 @@ git clone git@github.com:lawwu/skills.git ~/lawwu-skills
 claude plugin marketplace add ~/lawwu-skills
 claude plugin install lawwu-skills
 ```
+
+## Checks
+
+CI runs these on every pull request:
+
+```bash
+uvx prek run --all-files            # hooks, including ruff
+uv run --locked ty check            # types in the skills' scripts
+uv run --locked pytest              # each script starts, and the README lists every skill
+```
+
+`skill-creator` is vendored, so ruff and ty leave it alone.
 
 ## Testing Skills
 
@@ -52,23 +64,24 @@ All changes go through the PR flow, but formal review is optional.
 
 ## Versioning
 
-Each plugin's `plugin.json` has a `version` field, and each plugin is versioned on its own
-([semantic versioning](https://semver.org/)). Claude Code installs by that number: `claude plugin
-update <plugin>@lawwu-skills` reports "already at the latest version" until it changes, so a change
-reaches people who have the plugin only when its version is bumped.
+Each plugin has its own version. [Changesets](https://changesets.dev) keeps the versions and each
+plugin's `CHANGELOG.md`, as in [mattpocock/skills](https://github.com/mattpocock/skills).
 
-Bump the version of every plugin your pull request changes, in that pull request:
+1. A pull request that changes a plugin adds a changeset: run `npx changeset` (after `npm ci`),
+   choose the plugins you changed and patch, minor or major for each, and describe the change for
+   people who use the skills. CI fails without one. Use `npx changeset --empty` for a change that
+   needs no release.
+   - **patch:** a fix or better wording
+   - **minor:** a new skill, or a skill that does more
+   - **major:** a skill removed or renamed
+2. After a merge, the `Release` workflow opens or updates a pull request named "Release a new
+   version", which collects the waiting changesets. Its checks start when you select **Approve
+   workflows to run**.
+3. Merging that pull request tags each new version as `<plugin>@<version>` and publishes a GitHub
+   release for it.
 
-| Change | Bump |
-|---|---|
-| A skill removed or renamed, or a change that breaks how a skill is used | major |
-| A new skill, or a new capability in one | minor |
-| A fix, a wording change, documentation | patch |
-
-When the bump lands on `main`, the `plugin-release` workflow tags it `<plugin>@v<version>` and
-publishes a GitHub release whose notes list the commits that touched that plugin's folder.
-`agentic-ml` also keeps a hand-written `CHANGELOG.md`: move its `[Unreleased]` entries under the
-new version heading when you bump.
+`claude plugin update` only delivers released versions, so **merged changes reach installed copies
+when the release pull request is merged**, not before. Never edit a version by hand.
 
 ## GitHub Actions
 
@@ -104,11 +117,13 @@ Pick the plugin first (`lawwu-skills`, `agentic-ml`, `data-analyst` or `data-eng
 
 3. Add the skill to the plugin's skills table: the root `README.md` for `lawwu-skills`, `plugins/<plugin>/README.md` for the others
 
-4. Add the skill to `.claude/settings.json`:
+4. If the repo has a `.claude/settings.json`, add the skill to it:
 
    ```json
    "Skill(lawwu-skills:skill-name)"
    ```
+
+5. Add a changeset (see [Versioning](#versioning))
 
 ## Skill Template
 

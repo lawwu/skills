@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from typing import Any
 
 import duckdb
 
@@ -61,7 +62,7 @@ MUTANTS = {
 
 
 def sh(cmd, cwd):
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
 
 
 def run_suite(proj):
@@ -79,8 +80,10 @@ def run_suite(proj):
     rr_path = os.path.join(proj, "target", "run_results.json")
     if not os.path.exists(rr_path):
         return True, {}, (t.stdout + t.stderr)[-1500:]
-    results = json.load(open(rr_path))["results"]
-    nodes = json.load(open(os.path.join(proj, "target", "manifest.json")))["nodes"]
+    with open(rr_path) as f:
+        results = json.load(f)["results"]
+    with open(os.path.join(proj, "target", "manifest.json")) as f:
+        nodes = json.load(f)["nodes"]
     tests = {}
     for res in results:
         uid = res["unique_id"]
@@ -88,9 +91,7 @@ def run_suite(proj):
             continue  # unit tests do not read the data
         node = nodes.get(uid, {})
         deps = node.get("depends_on", {}).get("nodes", [])
-        orphan_related = any(
-            d.endswith(".customers") or d.endswith(".customer_orders") for d in deps
-        )
+        orphan_related = any(d.endswith((".customers", ".customer_orders")) for d in deps)
         tests[node.get("name", uid)] = {
             "status": res["status"],
             "failures": res.get("failures") or 0,
@@ -145,13 +146,13 @@ def main():
             return 1
 
         base_failed = [
-            dict(name=n, failures=t["failures"], orphan_related=t["orphan_related"])
+            {"name": n, "failures": t["failures"], "orphan_related": t["orphan_related"]}
             for n, t in base.items()
             if t["status"] == "fail"
         ]
         base_errors = [n for n, t in base.items() if t["status"] in ("error", "runtime error")]
         base_warned = [
-            dict(name=n, failures=t["failures"]) for n, t in base.items() if t["status"] == "warn"
+            {"name": n, "failures": t["failures"]} for n, t in base.items() if t["status"] == "warn"
         ]
         unexplained = [f["name"] for f in base_failed if not f["orphan_related"]]
         print(
@@ -163,7 +164,7 @@ def main():
         for w in base_warned:
             print(f"  base WARN {w['name']} failures={w['failures']}")
 
-        mutants = {}
+        mutants: dict[str, dict[str, Any]] = {}
         for name, stmts in MUTANTS.items():
             db = os.path.join(proj, DB)
             shutil.copy(base_db, db)

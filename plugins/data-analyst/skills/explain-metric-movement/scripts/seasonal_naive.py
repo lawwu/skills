@@ -54,6 +54,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import itertools
 import json
 import math
 import sys
@@ -67,7 +68,7 @@ def die(message: str) -> None:
 
 def load(path: str, date_col: str, value_col: str) -> tuple[list[str], list[float]]:
     try:
-        handle = open(path, newline="", encoding="utf-8-sig")
+        handle = open(path, newline="", encoding="utf-8-sig")  # noqa: SIM115 - the with below closes it
     except OSError as exc:
         die(f"cannot read {path}: {exc}")
     with handle:
@@ -106,7 +107,7 @@ def check_spacing(labels: list[str], date_col: str) -> None:
         days = [date.fromisoformat(x[:10] if len(x) >= 10 else x + "-01") for x in labels]
     except ValueError:
         return
-    gaps = [(b - a).days for a, b in zip(days, days[1:])]
+    gaps = [(b - a).days for a, b in itertools.pairwise(days)]
     if not gaps:
         return
     regular = (

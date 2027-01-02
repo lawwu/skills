@@ -12,16 +12,8 @@ When modifying or adding skills, keep these files in sync:
 - `plugins/agentic-ml/references/vocabulary.md` — canonical enum values
 - `plugins/agentic-ml/references/systems.md` — system roles and their operations; a new role or operation also needs a line in every template of that role under `skills/setup-ml-systems/templates/`
 - `plugins/agentic-ml/README.md` — Available Skills table, and the plugin's row counts in the root `README.md`
-- `plugins/agentic-ml/CHANGELOG.md` — add an entry under `[Unreleased]` describing what changed
 
-### Changelog conventions
-
-`CHANGELOG.md` is updated by hand alongside code changes. `plugin.json` carries the plugin's `version`, and the root `CONTRIBUTING.md` says when to bump it. Entries through 0.4.0 are the releases cut in the plugin's original repository. Add new entries under `[Unreleased]` with these category headings. When you bump the version, move them under a `## [<version>] — <date>` heading; merging the bump to `main` cuts the `agentic-ml@v<version>` tag and release:
-
-- `### 🛠 Skills & Features` — new skills, new arguments, behavior changes
-- `### 🐛 Bug Fixes` — correctness fixes
-- `### 📚 Documentation` — README, AGENTS.md, reference docs
-- `### 🔧 Maintenance` — CI, dependencies, refactors with no user-visible change
+Describe the change in a changeset, as the root `CONTRIBUTING.md` explains. Changesets writes `CHANGELOG.md` and the version, so don't edit either by hand.
 
 ## Structure
 

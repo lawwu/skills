@@ -93,7 +93,7 @@ def check(spec: dict) -> list[dict]:
 
 def product(inputs: list[dict], pick: list[str]) -> float:
     out = 1.0
-    for x, key in zip(inputs, pick):
+    for x, key in zip(inputs, pick, strict=False):
         out = out / x[key] if x.get("op") == "divide" else out * x[key]
     return out
 
