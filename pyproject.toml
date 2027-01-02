@@ -1,6 +1,36 @@
+# Development tools only: the skills' scripts declare their own dependencies inline (PEP 723).
+[project]
+name = "lawwu-skills"
+version = "0"  # never released; package.json holds the plugin's version
+requires-python = ">=3.11"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pyyaml>=6",  # audit_repo.py imports it, so ty needs its types
+    "ty>=1.5.0",
+]
+
+[tool.uv]
+package = false
+
 [tool.ruff]
-target-version = "py313"
+target-version = "py310"  # the oldest Python the scripts claim to support
 line-length = 100
+extend-exclude = ["plugins/lawwu-skills/skills/skill-creator"]  # vendored from anthropics/skills
+
+[tool.ruff.per-file-target-version]
+"plugins/lawwu-skills/skills/optimize-repo/scripts/*" = "py311"
 
 [tool.ruff.lint]
-select = ["E9", "F63", "F7", "F82", "I"]
+extend-select = ["B", "I", "UP"]
+
+[tool.ty.environment]
+python-version = "3.11"
+python-platform = "linux"
+
+[tool.ty.src]
+exclude = ["plugins/lawwu-skills/skills/skill-creator"]  # vendored
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

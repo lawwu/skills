@@ -32,7 +32,7 @@ PENDING = {"QUEUED", "IN_PROGRESS", "PENDING", "WAITING", "REQUESTED", "EXPECTED
 
 
 def gh(*args: str, check: bool = True) -> str:
-    res = subprocess.run(["gh", *args], capture_output=True, text=True)
+    res = subprocess.run(["gh", *args], capture_output=True, text=True, check=False)
     if check and res.returncode != 0:
         sys.exit(f"gh {' '.join(args)} failed:\n{res.stderr.strip()}")
     return res.stdout
@@ -84,10 +84,10 @@ def error_excerpt(repo: str, job_id: str, before: int = 40, after: int = 3) -> s
         return "(log unavailable; open the job URL)"
     # Each line is "<job>\t<step>\t<timestamp> <text>"; keep just the text.
     lines = [
-        re.sub(r"\x1b\[[0-9;]*m", "", re.sub(r"^[^\t]*\t[^\t]*\t\S+Z ?", "", l))
-        for l in log.splitlines()
+        re.sub(r"\x1b\[[0-9;]*m", "", re.sub(r"^[^\t]*\t[^\t]*\t\S+Z ?", "", line))
+        for line in log.splitlines()
     ]
-    idx = next((i for i, l in enumerate(lines) if "##[error]" in l), None)
+    idx = next((i for i, line in enumerate(lines) if "##[error]" in line), None)
     if idx is None:
         return "\n".join(lines[-40:])
     # "##[error]Process completed with exit code N" only says the step failed; the cause

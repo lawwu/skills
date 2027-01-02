@@ -1,9 +1,6 @@
-# dependabot-merge.yml is the same file in every lawwu repository that uses Dependabot.
-# Its GITHUB_TOKEN needs `vulnerability-alerts: read` to find the alert a pull request
-# fixes; GitHub accepts the scope, actionlint doesn't know it yet. SC2016 flags jq's own
-# `$job` variable inside single quotes, which is meant not to expand in the shell.
+# The called workflow needs read access to the Dependabot alerts API.
+# GitHub accepts this scope, but actionlint 1.7.12 doesn't recognize it.
 paths:
   .github/workflows/dependabot-merge.yml:
     ignore:
       - 'unknown permission scope "vulnerability-alerts"'
-      - 'SC2016'

@@ -10,11 +10,11 @@ This repository favors **incremental change** over perfection. Skills are living
 
 ## Prerequisites
 
-Install [prek](https://github.com/getsentry/prek) for pre-commit linting:
+Install [uv](https://docs.astral.sh/uv/), then the commit hooks, which [prek](https://github.com/j178/prek) runs:
 
 ```bash
-pip install prek
-pre-commit install
+uv tool install prek
+prek install
 ```
 
 ## Local Development
@@ -24,6 +24,18 @@ git clone git@github.com:lawwu/skills.git ~/lawwu-skills
 claude plugin marketplace add ~/lawwu-skills
 claude plugin install lawwu-skills
 ```
+
+## Checks
+
+CI runs these on every pull request:
+
+```bash
+uvx prek run --all-files            # hooks, including ruff
+uv run --locked ty check            # types in the skills' scripts
+uv run --locked pytest              # each script starts, and the README lists every skill
+```
+
+`skill-creator` is vendored, so ruff and ty leave it alone.
 
 ## Testing Skills
 
@@ -52,11 +64,22 @@ All changes go through the PR flow, but formal review is optional.
 
 ## Versioning
 
-`plugin.json` deliberately has no `version` field. Without one, Claude Code treats each
-commit on `main` as a new version, so `claude plugin update lawwu-skills@lawwu-skills`
-picks up every merge. A fixed version makes that command report "already at the latest
-version" until the number is bumped. The `plugin-release` workflow only cuts a tag and
-GitHub release when a `version` is present, so it is dormant.
+[Changesets](https://changesets.dev) keeps the version and `CHANGELOG.md`, as in
+[mattpocock/skills](https://github.com/mattpocock/skills).
+
+1. A pull request that changes the plugin adds a changeset: run `npx changeset` (after `npm ci`),
+   choose patch, minor or major, and describe the change for people who use the skills. CI fails
+   without one. Use `npx changeset --empty` for a change that needs no release.
+   - **patch:** a fix or better wording
+   - **minor:** a new skill, or a skill that does more
+   - **major:** a skill removed or renamed
+2. After a merge, the `Release` workflow opens or updates a pull request named "Release a new
+   version", which collects the waiting changesets. Its checks start when you select **Approve
+   workflows to run**.
+3. Merging that pull request tags the version and publishes a GitHub release.
+
+`claude plugin update` only delivers released versions, so **merged changes reach installed copies
+when the release pull request is merged**, not before. Never edit the version by hand.
 
 ## GitHub Actions
 
@@ -68,9 +91,12 @@ the `actions` workflow checks the lockfile and lints the workflows on every pull
 - Lint the workflows with `uvx zizmor .github/`.
 - Keep comments, including `# zizmor: ignore[...]`, off `uses:` lines: relocking rewrites
   those lines and drops trailing comments.
-- Dependabot proposes action updates weekly, after a 7-day cooldown, and updates the lockfile
-  in the same pull request. Minor and patch updates merge on their own once the required
-  checks ("Actions lock", "zizmor", "prek") pass; major version bumps wait for review.
+- Dependabot proposes action updates weekly after a 7-day cooldown and updates the lockfile
+  in the same pull request. [lawwu/actions](https://github.com/lawwu/actions) checks the
+  lockfile and runs zizmor. The merge workflow accepts all-patch groups and linked security
+  fixes after other checks pass. Minor and major updates otherwise wait for review.
+- Pin the reusable workflow to a full commit SHA. The lockfile covers the composite actions
+  but does not pin calls to reusable workflows.
 
 ## Adding a New Skill
 
@@ -87,11 +113,13 @@ the `actions` workflow checks the lockfile and lints the workflows on every pull
 
 3. Update `README.md` to add the skill to the Available Skills table in alphabetical order
 
-4. Add the skill to `.claude/settings.json`:
+4. If the repo has a `.claude/settings.json`, add the skill to it:
 
    ```json
    "Skill(lawwu-skills:skill-name)"
    ```
+
+5. Add a changeset (see [Versioning](#versioning))
 
 ## Skill Template
 
@@ -184,6 +212,5 @@ lawwu-skills/
 │           └── <skill-name>/
 │               └── SKILL.md
 ├── AGENTS.md                 # Agent-facing documentation
-├── CLAUDE.md                 # Symlink to AGENTS.md
 └── README.md
 ```
